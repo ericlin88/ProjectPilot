@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問題列表 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item active" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋問題…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">問題列表</div><div class="page-subtitle">追蹤所有缺陷、需求與任務的處理狀態。</div></div>
+        <div class="page-actions">
+          <a href="issue-dashboard.html" class="btn btn-secondary"><i class="fas fa-tachometer-alt"></i>儀表板</a>
+          <button class="btn btn-primary" onclick="document.getElementById('modal-new-issue').classList.add('open')"><i class="fas fa-plus"></i>新增問題</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid" style="grid-template-columns:repeat(5,1fr);" id="issue-stats"></div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="搜尋問題標題…" id="issue-search"></div>
+          <select class="filter-select" id="filter-type"><option value="">所有類型</option><option value="bug">缺陷</option><option value="enhancement">需求</option><option value="task">任務</option></select>
+          <select class="filter-select" id="filter-status"><option value="">所有狀態</option><option value="open">開啟</option><option value="in-progress">處理中</option><option value="resolved">已解決</option><option value="closed">已關閉</option></select>
+          <select class="filter-select" id="filter-priority"><option value="">所有優先</option><option value="critical">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+          <select class="filter-select" id="filter-assignee"><option value="">所有負責人</option></select>
+          <select class="filter-select" id="filter-project"><option value="">所有專案</option></select>
+        </div>
+        <div class="toolbar-right">
+          <span id="issue-count" class="text-sm text-muted"></span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-container">
+        <table class="data-table" id="issue-table">
+          <thead><tr>
+            <th data-sort="code">代碼</th><th>標題</th><th>所屬專案</th>
+            <th>類型</th><th data-sort="status">狀態</th><th data-sort="priority">優先</th>
+            <th>負責人</th><th>回報人</th>
+            <th data-sort="created">建立日</th><th data-sort="dueDate">截止日</th>
+            <th>操作</th>
+          </tr></thead>
+          <tbody id="issue-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- New Issue Modal -->
+<div class="modal-overlay" id="modal-new-issue">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title"><i class="fas fa-bug" style="color:#dc2626;margin-right:8px;"></i>新增問題</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">問題標題 <span>*</span></label><input type="text" class="form-control" placeholder="簡短描述問題"></div>
+      <div class="form-group"><label class="form-label">問題描述</label><textarea class="form-control" rows="4" placeholder="詳細描述問題的重現步驟、影響範圍、錯誤訊息等…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">所屬專案 <span>*</span></label><select class="form-control" id="new-issue-project"></select></div>
+        <div class="form-group"><label class="form-label">類型</label><select class="form-control"><option value="bug">缺陷 (Bug)</option><option value="enhancement">需求</option><option value="task">任務</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">優先等級</label><select class="form-control"><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="critical">緊急</option></select></div>
+        <div class="form-group"><label class="form-label">負責人</label><select class="form-control" id="new-issue-assignee"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">截止日期</label><input type="date" class="form-control"></div>
+        <div class="form-group"><label class="form-label">SLA (小時)</label><input type="number" class="form-control" value="8" placeholder="8"></div>
+      </div>
+      <div class="form-group"><label class="form-label">標籤</label><input type="text" class="form-control" placeholder="以逗號分隔，例：SAP, 連線, 緊急"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('問題已建立！','success');Utils.closeAllModals();"><i class="fas fa-check"></i>建立問題</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const issues = Auth.data.issues();
+  const projects = Auth.data.projects();
+
+  // Populate filters and modal
+  const assignees = [...new Set(issues.map(i=>i.assignee))];
+  const aSelect = document.getElementById('filter-assignee');
+  assignees.forEach(a=>{aSelect.innerHTML+=`<option value="${a}">${a}</option>`;});
+  const pSelect = document.getElementById('filter-project');
+  projects.forEach(p=>{pSelect.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  const niProj = document.getElementById('new-issue-project');
+  projects.forEach(p=>{niProj.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  const niAssign = document.getElementById('new-issue-assignee');
+  Auth.data.members().forEach(m=>{niAssign.innerHTML+=`<option>${m.name}</option>`;});
+
+  // Stats
+  const statsEl = document.getElementById('issue-stats');
+  const open = issues.filter(i=>i.status==='open').length;
+  const inProg = issues.filter(i=>i.status==='in-progress').length;
+  const resolved = issues.filter(i=>i.status==='resolved').length;
+  const critical = issues.filter(i=>i.priority==='critical').length;
+  const overdue = issues.filter(i=>Utils.isOverdue(i.dueDate)&&i.status!=='resolved'&&i.status!=='closed').length;
+  [{icon:'fa-inbox',cls:'blue',val:open,lbl:'開啟'},
+   {icon:'fa-spinner',cls:'yellow',val:inProg,lbl:'處理中'},
+   {icon:'fa-check',cls:'green',val:resolved,lbl:'已解決'},
+   {icon:'fa-fire',cls:'red',val:critical,lbl:'緊急'},
+   {icon:'fa-exclamation',cls:'red',val:overdue,lbl:'逾期'},
+  ].forEach(s=>{
+    statsEl.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div><div class="stat-content"><div class="stat-value">${s.val}</div><div class="stat-label">${s.lbl}</div></div></div>`;
+  });
+
+  const typeLabel={bug:'缺陷',enhancement:'需求',task:'任務'};
+  const typeIcon={bug:'fa-bug',enhancement:'fa-lightbulb',task:'fa-tasks'};
+  const typeColor={bug:'#dc2626',enhancement:'#2563eb',task:'#16a34a'};
+
+  function render(data) {
+    const tbody = document.getElementById('issue-tbody');
+    tbody.innerHTML = '';
+    document.getElementById('issue-count').textContent = `共 ${data.length} 個問題`;
+    if (!data.length) { tbody.innerHTML='<tr><td colspan="11"><div class="empty-state"><i class="fas fa-bug"></i><h3>沒有找到問題</h3></div></td></tr>'; return; }
+    data.forEach(i=>{
+      const proj=projects.find(p=>p.id===i.projectId)||{name:'—'};
+      const overdue=Utils.isOverdue(i.dueDate)&&i.status!=='resolved'&&i.status!=='closed';
+      tbody.innerHTML+=`<tr onclick="location.href='issue-detail.html?id=${i.id}'" style="cursor:pointer;">
+        <td><span class="text-muted text-sm font-semibold">${i.code}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <i class="fas ${typeIcon[i.type]||'fa-circle'}" style="color:${typeColor[i.type]||'#94a3b8'};font-size:12px;flex-shrink:0;"></i>
+            <div>
+              <div class="font-semibold">${i.title}</div>
+              <div style="display:flex;gap:4px;margin-top:3px;">${i.tags.map(t=>`<span class="badge badge-secondary">${t}</span>`).join('')}</div>
+            </div>
+          </div>
+        </td>
+        <td><a href="project-detail.html?id=${i.projectId}" class="text-primary-color text-sm" onclick="event.stopPropagation()">${proj.name}</a></td>
+        <td><span class="badge badge-secondary"><i class="fas ${typeIcon[i.type]||'fa-circle'}" style="font-size:10px;"></i> ${typeLabel[i.type]||i.type}</span></td>
+        <td>${Utils.statusBadge(i.status)}</td>
+        <td>${Utils.statusBadge(i.priority)}</td>
+        <td><div style="display:flex;align-items:center;gap:6px;">${Utils.avatarHtml(i.assignee,24)}<span class="text-sm">${i.assignee}</span></div></td>
+        <td class="text-sm text-muted">${i.reporter}</td>
+        <td class="text-sm">${Utils.formatDate(i.created)}</td>
+        <td class="${overdue?'text-danger font-semibold':''}">${Utils.formatDate(i.dueDate)}${overdue?' ⚠':''}</td>
+        <td onclick="event.stopPropagation()">
+          <div style="display:flex;gap:4px;">
+            <a href="issue-detail.html?id=${i.id}" class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></a>
+            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-edit"></i></button>
+            ${i.status!=='resolved'?`<button class="btn btn-success btn-sm btn-icon" onclick="Utils.toast('問題已標記解決','success')" title="標記解決"><i class="fas fa-check"></i></button>`:''}
+          </div>
+        </td>
+      </tr>`;
+    });
+  }
+
+  function filterIssues() {
+    const q=document.getElementById('issue-search').value.toLowerCase();
+    const type=document.getElementById('filter-type').value;
+    const st=document.getElementById('filter-status').value;
+    const pr=document.getElementById('filter-priority').value;
+    const as=document.getElementById('filter-assignee').value;
+    const pj=document.getElementById('filter-project').value;
+    const filtered=issues.filter(i=>
+      (!q||i.title.toLowerCase().includes(q)||i.code.toLowerCase().includes(q))&&
+      (!type||i.type===type)&&(!st||i.status===st)&&
+      (!pr||i.priority===pr)&&(!as||i.assignee===as)&&
+      (!pj||i.projectId===Number(pj))
+    );
+    render(filtered);
+  }
+
+  ['issue-search','filter-type','filter-status','filter-priority','filter-assignee','filter-project'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',filterIssues);
+    document.getElementById(id).addEventListener('change',filterIssues);
+  });
+
+  Utils.initTableSort('issue-table');
+  render(issues);
+});
+</script>
+</body>
+</html>

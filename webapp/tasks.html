@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任務管理 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item active" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋任務…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">任務管理</div><div class="page-subtitle">管理所有專案的任務，追蹤執行進度與工時。</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="switchView('kanban')" id="btn-kanban"><i class="fas fa-columns"></i>看板視圖</button>
+          <button class="btn btn-primary" onclick="document.getElementById('modal-add-task').classList.add('open')"><i class="fas fa-plus"></i>新增任務</button>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;" id="task-stats"></div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="搜尋任務…" id="task-search"></div>
+          <select class="filter-select" id="filter-status"><option value="">所有狀態</option><option value="pending">待處理</option><option value="in-progress">進行中</option><option value="completed">已完成</option></select>
+          <select class="filter-select" id="filter-priority"><option value="">所有優先</option><option value="critical">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+          <select class="filter-select" id="filter-assignee"><option value="">所有負責人</option></select>
+          <select class="filter-select" id="filter-project"><option value="">所有專案</option></select>
+        </div>
+      </div>
+
+      <!-- List View -->
+      <div id="view-list">
+        <div class="table-container">
+          <table class="data-table" id="tasks-table">
+            <thead><tr>
+              <th data-sort="code">代碼</th><th data-sort="title">任務名稱</th><th>所屬專案</th>
+              <th data-sort="status">狀態</th><th data-sort="priority">優先</th>
+              <th>負責人</th><th>進度</th><th>工時(預估/實際)</th><th data-sort="dueDate">截止日</th><th>操作</th>
+            </tr></thead>
+            <tbody id="tasks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Kanban View -->
+      <div id="view-kanban" class="hidden">
+        <div class="kanban-board" id="kanban-board"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="modal-add-task">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">新增任務</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">任務名稱 <span>*</span></label><input type="text" class="form-control" placeholder="輸入任務名稱"></div>
+        <div class="form-group"><label class="form-label">所屬專案</label><select class="form-control" id="new-task-project"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">任務說明</label><textarea class="form-control" rows="3" placeholder="詳細說明此任務的工作內容…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">狀態</label><select class="form-control"><option value="pending">待處理</option><option value="in-progress">進行中</option></select></div>
+        <div class="form-group"><label class="form-label">優先等級</label><select class="form-control"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option><option value="critical">緊急</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">負責人</label><select class="form-control" id="new-task-assignee"></select></div>
+        <div class="form-group"><label class="form-label">截止日期</label><input type="date" class="form-control"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">預估工時 (小時)</label><input type="number" class="form-control" value="8"></div>
+        <div class="form-group"><label class="form-label">完成度 (%)</label><input type="range" class="form-control" min="0" max="100" value="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('任務已建立！','success');Utils.closeAllModals();"><i class="fas fa-check"></i>建立</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  let tasks = Auth.data.tasks();
+  let projects = Auth.data.projects();
+  let viewMode = 'list';
+
+  // Stats
+  const statsEl = document.getElementById('task-stats');
+  const done = tasks.filter(t=>t.status==='completed').length;
+  const inProg = tasks.filter(t=>t.status==='in-progress').length;
+  const pending = tasks.filter(t=>t.status==='pending').length;
+  const overdue = tasks.filter(t=>Utils.isOverdue(t.dueDate)&&t.status!=='completed').length;
+  [{icon:'fa-tasks',cls:'blue',val:tasks.length,lbl:'總任務數'},
+   {icon:'fa-spinner',cls:'yellow',val:inProg,lbl:'進行中'},
+   {icon:'fa-check',cls:'green',val:done,lbl:'已完成'},
+   {icon:'fa-exclamation',cls:'red',val:overdue,lbl:'已逾期'},
+  ].forEach(s=>{
+    statsEl.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div><div class="stat-content"><div class="stat-value">${s.val}</div><div class="stat-label">${s.lbl}</div></div></div>`;
+  });
+
+  // Populate filters
+  const assignees = [...new Set(tasks.map(t=>t.assignee))];
+  const aSelect = document.getElementById('filter-assignee');
+  assignees.forEach(a=>{aSelect.innerHTML+=`<option value="${a}">${a}</option>`;});
+  const pSelect = document.getElementById('filter-project');
+  projects.forEach(p=>{pSelect.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  // Modal
+  const ntProj = document.getElementById('new-task-project');
+  projects.forEach(p=>{ntProj.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  const ntAssign = document.getElementById('new-task-assignee');
+  Auth.data.members().forEach(m=>{ntAssign.innerHTML+=`<option>${m.name}</option>`;});
+
+  function getProject(id){return projects.find(p=>p.id===id)||{};}
+
+  function renderList(data){
+    const tbody=document.getElementById('tasks-tbody');
+    tbody.innerHTML='';
+    data.forEach(t=>{
+      const color=t.priority==='critical'?'red':t.priority==='high'?'yellow':'blue';
+      const proj=getProject(t.projectId);
+      const overdue=Utils.isOverdue(t.dueDate)&&t.status!=='completed';
+      tbody.innerHTML+=`<tr>
+        <td><span class="text-muted text-sm font-semibold">${t.code}</span></td>
+        <td><div class="font-semibold">${t.title}</div><div style="display:flex;gap:4px;margin-top:4px;">${t.tags.map(tg=>`<span class="badge badge-secondary">${tg}</span>`).join('')}</div></td>
+        <td><a href="project-detail.html?id=${t.projectId}" class="text-primary-color text-sm" style="text-decoration:underline;">${proj.name||'—'}</a></td>
+        <td>${Utils.statusBadge(t.status)}</td>
+        <td>${Utils.statusBadge(t.priority)}</td>
+        <td><div style="display:flex;align-items:center;gap:6px;">${Utils.avatarHtml(t.assignee,24)}<span class="text-sm">${t.assignee}</span></div></td>
+        <td style="min-width:120px;">${Utils.progressBar(t.progress,color)}<span class="text-sm" style="color:#94a3b8;">${t.progress}%</span></td>
+        <td class="text-sm text-muted">${t.estimatedHrs}h / ${t.actualHrs}h</td>
+        <td class="${overdue?'text-danger font-semibold':''}">${Utils.formatDate(t.dueDate)}${overdue?' ⚠️':''}</td>
+        <td><div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="Utils.toast('編輯任務…','info')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="Utils.confirm('確定刪除此任務？',()=>Utils.toast('已刪除','success'),{type:'danger'})"><i class="fas fa-trash"></i></button>
+        </div></td>
+      </tr>`;
+    });
+  }
+
+  function renderKanban(data){
+    const cols=[
+      {key:'pending',label:'待處理',color:'#94a3b8'},
+      {key:'in-progress',label:'進行中',color:'#2563eb'},
+      {key:'completed',label:'已完成',color:'#16a34a'},
+    ];
+    const board=document.getElementById('kanban-board');
+    board.innerHTML='';
+    cols.forEach(col=>{
+      const items=data.filter(t=>t.status===col.key);
+      const colEl=document.createElement('div');
+      colEl.className='kanban-col';
+      colEl.innerHTML=`<div class="kanban-col-header"><div class="kanban-col-title" style="color:${col.color};"><i class="fas fa-circle" style="font-size:8px;margin-right:6px;"></i>${col.label}</div><span class="kanban-count">${items.length}</span></div>
+        <div class="kanban-cards">${items.map(t=>`<div class="kanban-card">
+          <div class="kanban-card-title">${t.title}</div>
+          <div style="margin-bottom:6px;">${Utils.progressBar(t.progress)}</div>
+          <div class="kanban-card-meta">${Utils.statusBadge(t.priority)}<span style="margin-left:auto;">${Utils.avatarHtml(t.assignee,20)}</span></div>
+        </div>`).join('')}</div>`;
+      board.appendChild(colEl);
+    });
+  }
+
+  function filterTasks(){
+    const q=document.getElementById('task-search').value.toLowerCase();
+    const st=document.getElementById('filter-status').value;
+    const pr=document.getElementById('filter-priority').value;
+    const as=document.getElementById('filter-assignee').value;
+    const pj=document.getElementById('filter-project').value;
+    const filtered=tasks.filter(t=>
+      (!q||t.title.toLowerCase().includes(q)||t.code.toLowerCase().includes(q))&&
+      (!st||t.status===st)&&(!pr||t.priority===pr)&&
+      (!as||t.assignee===as)&&(!pj||t.projectId===Number(pj))
+    );
+    renderList(filtered);
+    renderKanban(filtered);
+  }
+
+  ['task-search','filter-status','filter-priority','filter-assignee','filter-project'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',filterTasks);
+    document.getElementById(id).addEventListener('change',filterTasks);
+  });
+
+  window.switchView=(mode)=>{
+    viewMode=mode;
+    document.getElementById('view-list').classList.toggle('hidden',mode==='kanban');
+    document.getElementById('view-kanban').classList.toggle('hidden',mode==='list');
+    document.getElementById('btn-kanban').innerHTML=mode==='kanban'?'<i class="fas fa-list"></i>列表視圖':'<i class="fas fa-columns"></i>看板視圖';
+    document.getElementById('btn-kanban').onclick=()=>switchView(mode==='kanban'?'list':'kanban');
+  };
+
+  Utils.initTableSort('tasks-table');
+  renderList(tasks);
+  renderKanban(tasks);
+});
+</script>
+</body>
+</html>

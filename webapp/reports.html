@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>報表中心 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item active" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋報表…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">報表中心</div><div class="page-subtitle">企業 IT 專案管理各維度的分析報表與趨勢洞察。</div></div>
+        <div class="page-actions">
+          <select class="filter-select"><option>本月</option><option>本季</option><option>本年</option></select>
+          <button class="btn btn-secondary"><i class="fas fa-download"></i>匯出 PDF</button>
+          <button class="btn btn-primary"><i class="fas fa-calendar-alt"></i>排程報告</button>
+        </div>
+      </div>
+
+      <!-- Report Cards -->
+      <div class="grid-3 mb-6" id="report-shortcuts">
+        ${[
+          {icon:'fa-folder-open',color:'#2563eb',title:'專案彙整報告',desc:'所有專案的進度、預算與人力彙整'},
+          {icon:'fa-bug',color:'#dc2626',title:'問題分析報告',desc:'問題類型、優先等級與解決率分析'},
+          {icon:'fa-dollar-sign',color:'#16a34a',title:'預算執行報告',desc:'各專案預算使用情況與預測'},
+          {icon:'fa-users',color:'#7c3aed',title:'資源使用報告',desc:'團隊工作量與效率分析'},
+          {icon:'fa-exclamation-triangle',color:'#d97706',title:'風險評估報告',desc:'風險矩陣與緩解措施追蹤'},
+          {icon:'fa-chart-line',color:'#0891b2',title:'績效指標報告',desc:'KPI 達成率與趨勢分析'},
+        ].map(r=>`<div class="card" style="cursor:pointer;transition:.2s;" onclick="Utils.toast('正在產生${r.title}…','info')" onmouseover="this.style.boxShadow='var(--shadow)'" onmouseout="this.style.boxShadow=''">
+          <div class="card-body" style="display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;background:${r.color}20;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas ${r.icon}" style="font-size:18px;color:${r.color};"></i>
+            </div>
+            <div><div class="font-semibold">${r.title}</div><div class="text-sm text-muted">${r.desc}</div></div>
+            <i class="fas fa-arrow-right" style="color:#94a3b8;margin-left:auto;"></i>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header"><div class="card-title">月度任務完成趨勢</div></div>
+          <div class="card-body"><div style="height:220px;"><canvas id="chart-task-trend"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">問題類型分佈</div></div>
+          <div class="card-body" style="display:flex;align-items:center;gap:20px;">
+            <div style="width:160px;height:160px;"><canvas id="chart-issue-type"></canvas></div>
+            <div id="issue-type-legend" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header"><div class="card-title">各專案工時分佈</div></div>
+          <div class="card-body"><div style="height:220px;"><canvas id="chart-hours"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">預算 vs 支出對比</div></div>
+          <div class="card-body"><div style="height:220px;"><canvas id="chart-budget-compare"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- KPI Table -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">關鍵績效指標 (KPI)</div></div>
+        <div class="card-body p-0">
+          <table class="data-table">
+            <thead><tr><th>指標名稱</th><th>目標值</th><th>當前值</th><th>達成率</th><th>狀態</th><th>趨勢</th></tr></thead>
+            <tbody id="kpi-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const projects = Auth.data.projects();
+  const tasks = Auth.data.tasks();
+  const issues = Auth.data.issues();
+
+  // Task trend chart
+  Utils.createLineChart(
+    document.getElementById('chart-task-trend').getContext('2d'),
+    ['1月','2月','3月','4月','5月','6月'],
+    [
+      {label:'新增',data:[8,12,10,15,13,11],borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.1)',tension:.4,fill:true,pointRadius:4},
+      {label:'完成',data:[5,8,9,11,12,10],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',tension:.4,fill:true,pointRadius:4},
+    ]
+  );
+
+  // Issue type chart
+  const typeCounts = {};
+  issues.forEach(i=>{ typeCounts[i.type]=(typeCounts[i.type]||0)+1; });
+  const typeLabels={bug:'缺陷',enhancement:'需求',task:'任務'};
+  const typeColors=['#dc2626','#2563eb','#16a34a'];
+  Utils.createDoughnutChart(
+    document.getElementById('chart-issue-type').getContext('2d'),
+    Object.keys(typeCounts).map(k=>typeLabels[k]||k),
+    Object.values(typeCounts),
+    typeColors
+  );
+  const legend=document.getElementById('issue-type-legend');
+  Object.entries(typeCounts).forEach(([k,v],i)=>{
+    legend.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="width:10px;height:10px;background:${typeColors[i]};border-radius:50%;"></div>
+      <span style="font-size:13px;flex:1;">${typeLabels[k]||k}</span>
+      <span style="font-size:14px;font-weight:700;">${v}</span>
+    </div>`;
+  });
+
+  // Hours chart
+  Utils.createBarChart(
+    document.getElementById('chart-hours').getContext('2d'),
+    projects.map(p=>p.code),
+    [
+      {label:'預估工時',data:[300,200,150,100,180,80],backgroundColor:'#dbeafe',borderRadius:4},
+      {label:'實際工時',data:[263,145,60,103,168,24],backgroundColor:'#2563eb',borderRadius:4},
+    ]
+  );
+
+  // Budget compare
+  Utils.createBarChart(
+    document.getElementById('chart-budget-compare').getContext('2d'),
+    projects.map(p=>p.code),
+    [
+      {label:'預算(萬)',data:projects.map(p=>Math.round(p.budget/10000)),backgroundColor:'rgba(22,163,74,.2)',borderColor:'#16a34a',borderWidth:2,type:'bar',borderRadius:4},
+      {label:'支出(萬)',data:projects.map(p=>Math.round(p.spent/10000)),backgroundColor:'#dc2626',borderRadius:4},
+    ]
+  );
+
+  // KPI Table
+  const kpis = [
+    {name:'專案按時完成率',target:'≥85%',current:'75%',pct:75,trend:'up'},
+    {name:'缺陷解決率 (30天內)',target:'≥90%',current:'87.5%',pct:87.5,trend:'up'},
+    {name:'預算使用率',target:'≤100%',current:'68%',pct:68,trend:'neutral'},
+    {name:'使用者滿意度',target:'≥4.0',current:'4.2',pct:84,trend:'up'},
+    {name:'SLA 達成率',target:'≥95%',current:'91%',pct:91,trend:'down'},
+    {name:'平均問題解決時間',target:'≤8小時',current:'10.5小時',pct:76,trend:'down'},
+  ];
+  const tbody=document.getElementById('kpi-tbody');
+  kpis.forEach(k=>{
+    const cls=k.pct>=85?'success':k.pct>=70?'warning':'danger';
+    tbody.innerHTML+=`<tr>
+      <td class="font-semibold">${k.name}</td>
+      <td>${k.target}</td>
+      <td class="font-bold">${k.current}</td>
+      <td style="min-width:160px;">${Utils.progressBar(k.pct,cls==='success'?'green':cls==='warning'?'yellow':'red')}<span class="text-sm text-muted"> ${k.pct}%</span></td>
+      <td><span class="badge badge-${cls}">${cls==='success'?'達成':cls==='warning'?'需改善':'未達標'}</span></td>
+      <td><i class="fas fa-arrow-${k.trend==='up'?'up':k.trend==='down'?'down':'right'}" style="color:${k.trend==='up'?'#16a34a':k.trend==='down'?'#dc2626':'#94a3b8'};"></i></td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>

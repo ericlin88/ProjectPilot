@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登入 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card animate-fade">
+    <div class="login-logo">
+      <div class="logo-icon">P</div>
+      <h1>ProjectPilot</h1>
+      <p>企業 IT 專案管理系統</p>
+    </div>
+
+    <div id="login-error" class="alert alert-danger hidden">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="login-error-msg">電子郵件或密碼錯誤</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">電子郵件</label>
+      <div style="position:relative;">
+        <i class="fas fa-envelope" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#475569;font-size:13px;"></i>
+        <input type="email" class="form-control" id="login-email" placeholder="your@email.com" style="padding-left:36px;" value="admin@projectpilot.tw">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;justify-content:space-between;">
+        <span>密碼</span>
+        <a href="#" style="font-size:12px;color:#60a5fa;">忘記密碼？</a>
+      </label>
+      <div style="position:relative;">
+        <i class="fas fa-lock" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#475569;font-size:13px;"></i>
+        <input type="password" class="form-control" id="login-password" placeholder="輸入密碼" style="padding-left:36px;padding-right:40px;" value="admin123">
+        <button onclick="togglePwd()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;" id="pwd-toggle">
+          <i class="fas fa-eye" id="pwd-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#94a3b8;font-size:13px;">
+        <input type="checkbox" id="remember-me" checked style="accent-color:#2563eb;">記住我
+      </label>
+    </div>
+
+    <button class="btn btn-primary w-full btn-lg" id="login-btn" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i>登入系統
+    </button>
+
+    <div class="login-footer" style="margin-top:28px;">
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:14px;text-align:left;">
+        <div style="color:#94a3b8;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.5px;">示範帳號</div>
+        <div style="display:grid;gap:6px;">
+          <div class="demo-account" style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;cursor:pointer;padding:4px 6px;border-radius:4px;transition:.15s;" onmouseover="this.style.background='rgba(255,255,255,.06)'" onmouseout="this.style.background=''" onclick="fillAccount('admin@projectpilot.tw','admin123')">
+            <span><i class="fas fa-user-shield" style="color:#2563eb;margin-right:6px;"></i>管理員</span>
+            <span>admin@projectpilot.tw / admin123</span>
+          </div>
+          <div class="demo-account" style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;cursor:pointer;padding:4px 6px;border-radius:4px;transition:.15s;" onmouseover="this.style.background='rgba(255,255,255,.06)'" onmouseout="this.style.background=''" onclick="fillAccount('pm@projectpilot.tw','pm123456')">
+            <span><i class="fas fa-user-tie" style="color:#16a34a;margin-right:6px;"></i>專案經理</span>
+            <span>pm@projectpilot.tw / pm123456</span>
+          </div>
+          <div class="demo-account" style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;cursor:pointer;padding:4px 6px;border-radius:4px;transition:.15s;" onmouseover="this.style.background='rgba(255,255,255,.06)'" onmouseout="this.style.background=''" onclick="fillAccount('dev@projectpilot.tw','dev123456')">
+            <span><i class="fas fa-code" style="color:#d97706;margin-right:6px;"></i>工程師</span>
+            <span>dev@projectpilot.tw / dev123456</span>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:16px;">© 2024 ProjectPilot · 版本 2.4.1</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  Auth.guardLogin();
+
+  function togglePwd() {
+    const inp = document.getElementById('login-password');
+    const eye = document.getElementById('pwd-eye');
+    if (inp.type === 'password') { inp.type = 'text'; eye.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; eye.className = 'fas fa-eye'; }
+  }
+
+  function fillAccount(email, pwd) {
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-password').value = pwd;
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pwd   = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    const errMsg = document.getElementById('login-error-msg');
+    const btn = document.getElementById('login-btn');
+
+    if (!email || !pwd) {
+      errMsg.textContent = '請填寫電子郵件與密碼。';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登入中…';
+    setTimeout(() => {
+      const result = Auth.login(email, pwd);
+      if (result.ok) {
+        window.location.href = 'index.html';
+      } else {
+        errMsg.textContent = result.message;
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i>登入系統';
+      }
+    }, 800);
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

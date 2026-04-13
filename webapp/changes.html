@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>變更管理 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item active" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋變更請求…" id="cr-search"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">變更管理</div><div class="page-subtitle">管理所有專案的變更請求，確保受控的範疇調整。</div></div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="document.getElementById('modal-add-cr').classList.add('open')"><i class="fas fa-plus"></i>提交變更請求</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);" id="cr-stats"></div>
+
+      <!-- Pending Reviews Alert -->
+      <div class="alert alert-warning" id="pending-alert">
+        <i class="fas fa-clock"></i>
+        <div><strong>待審核變更請求：</strong><span id="pending-count"></span> 個變更請求等候您審核，請及時處理。</div>
+      </div>
+
+      <!-- Filter -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="搜尋…" id="cr-search-box"></div>
+          <select class="filter-select" id="filter-cr-status"><option value="">所有狀態</option><option value="pending">待審核</option><option value="approved">已核准</option><option value="rejected">已拒絕</option></select>
+          <select class="filter-select" id="filter-cr-priority"><option value="">所有優先</option><option value="critical">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-container">
+        <table class="data-table" id="cr-table">
+          <thead><tr><th>代碼</th><th>變更標題</th><th>所屬專案</th><th>優先</th><th>狀態</th><th>申請人</th><th>審核人</th><th>提交日期</th><th>影響評估</th><th>操作</th></tr></thead>
+          <tbody id="cr-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add CR Modal -->
+<div class="modal-overlay" id="modal-add-cr">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">提交變更請求</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">變更標題 <span>*</span></label><input type="text" class="form-control" placeholder="簡短描述此變更請求"></div>
+      <div class="form-group"><label class="form-label">變更說明</label><textarea class="form-control" rows="3" placeholder="詳細說明變更的原因與內容…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">所屬專案</label><select class="form-control" id="new-cr-project"></select></div>
+        <div class="form-group"><label class="form-label">優先等級</label><select class="form-control"><option value="low">低</option><option value="medium" selected>中</option><option value="high">高</option><option value="critical">緊急</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">影響評估</label><textarea class="form-control" rows="2" placeholder="此變更對工期、預算、範疇的影響…"></textarea></div>
+      <div class="form-group"><label class="form-label">審核人</label><select class="form-control" id="new-cr-reviewer"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('變更請求已提交！','success');Utils.closeAllModals();"><i class="fas fa-paper-plane"></i>提交</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const changes = Auth.data.changes();
+  const projects = Auth.data.projects();
+
+  // Modal
+  const crProj = document.getElementById('new-cr-project');
+  const crReviewer = document.getElementById('new-cr-reviewer');
+  projects.forEach(p=>{crProj.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  Auth.data.members().forEach(m=>{crReviewer.innerHTML+=`<option>${m.name}</option>`;});
+
+  // Stats
+  const statsEl = document.getElementById('cr-stats');
+  const pending = changes.filter(c=>c.status==='pending').length;
+  const approved = changes.filter(c=>c.status==='approved').length;
+  const rejected = changes.filter(c=>c.status==='rejected').length;
+  [{icon:'fa-paper-plane',cls:'blue',val:changes.length,lbl:'總變更請求'},
+   {icon:'fa-hourglass-half',cls:'yellow',val:pending,lbl:'待審核'},
+   {icon:'fa-check-circle',cls:'green',val:approved,lbl:'已核准'},
+   {icon:'fa-times-circle',cls:'red',val:rejected,lbl:'已拒絕'},
+  ].forEach(s=>{
+    statsEl.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div><div class="stat-content"><div class="stat-value">${s.val}</div><div class="stat-label">${s.lbl}</div></div></div>`;
+  });
+
+  // Pending alert
+  document.getElementById('pending-count').textContent = pending;
+  if (!pending) document.getElementById('pending-alert').classList.add('hidden');
+
+  function render(filtered) {
+    const tbody = document.getElementById('cr-tbody');
+    tbody.innerHTML = '';
+    filtered.forEach(c=>{
+      const proj = projects.find(p=>p.id===c.projectId)||{name:'—'};
+      tbody.innerHTML+=`<tr>
+        <td class="text-muted text-sm font-semibold">${c.code}</td>
+        <td><div class="font-semibold">${c.title}</div><div class="text-sm text-muted">${Utils.truncate(c.desc,50)}</div></td>
+        <td><a href="project-detail.html?id=${c.projectId}" class="text-primary-color text-sm">${proj.name}</a></td>
+        <td>${Utils.statusBadge(c.priority)}</td>
+        <td>${Utils.statusBadge(c.status)}</td>
+        <td>${Utils.avatarHtml(c.requester,24)} <span class="text-sm">${c.requester}</span></td>
+        <td>${Utils.avatarHtml(c.reviewer,24)} <span class="text-sm">${c.reviewer}</span></td>
+        <td class="text-sm">${Utils.formatDate(c.submitted)}</td>
+        <td class="text-sm text-muted" style="max-width:180px;">${Utils.truncate(c.impact,60)}</td>
+        <td><div style="display:flex;gap:4px;">
+          ${c.status==='pending'?`
+            <button class="btn btn-success btn-sm" onclick="Utils.toast('已核准','success');this.closest('tr').querySelector('td:nth-child(5)').innerHTML='<span class=\\'badge badge-success\\'>已核准</span>'"><i class="fas fa-check"></i>核准</button>
+            <button class="btn btn-danger btn-sm" onclick="Utils.toast('已拒絕','danger');"><i class="fas fa-times"></i>拒絕</button>
+          `:`<button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></button>`}
+        </div></td>
+      </tr>`;
+    });
+  }
+
+  function filterChanges() {
+    const q = document.getElementById('cr-search-box').value.toLowerCase();
+    const st = document.getElementById('filter-cr-status').value;
+    const pr = document.getElementById('filter-cr-priority').value;
+    const filtered = changes.filter(c=>
+      (!q||c.title.toLowerCase().includes(q)||c.code.toLowerCase().includes(q))&&
+      (!st||c.status===st)&&(!pr||c.priority===pr)
+    );
+    render(filtered);
+  }
+
+  ['cr-search-box','filter-cr-status','filter-cr-priority'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',filterChanges);
+    document.getElementById(id).addEventListener('change',filterChanges);
+  });
+
+  Utils.initTableSort('cr-table');
+  render(changes);
+});
+</script>
+</body>
+</html>

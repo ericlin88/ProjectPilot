@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>風險管理 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item active" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋風險…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">風險管理</div><div class="page-subtitle">識別、評估並管理專案風險，降低潛在影響。</div></div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="document.getElementById('modal-add-risk').classList.add('open')"><i class="fas fa-plus"></i>登錄風險</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);" id="risk-stats"></div>
+
+      <!-- Risk Matrix + List -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header"><div class="card-title">風險矩陣</div></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:32px 1fr;gap:4px;align-items:center;">
+              <div style="writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);font-size:11px;font-weight:700;color:#64748b;text-align:center;">影響程度 →</div>
+              <div>
+                <div id="risk-matrix-grid" style="display:grid;grid-template-rows:repeat(5,48px);grid-template-columns:32px repeat(5,1fr);gap:3px;align-items:center;">
+                  <!-- Rendered by JS -->
+                </div>
+                <div style="display:grid;grid-template-columns:32px repeat(5,1fr);gap:3px;margin-top:4px;">
+                  <div></div>
+                  ${[1,2,3,4,5].map(i=>`<div style="text-align:center;font-size:11px;color:#64748b;">${i}</div>`).join('')}
+                </div>
+                <div style="text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-top:4px;">發生機率 →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">高風險項目</div></div>
+          <div class="card-body p-0" id="high-risk-list"></div>
+        </div>
+      </div>
+
+      <!-- Risk Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead><tr><th>風險項目</th><th>所屬專案</th><th>機率</th><th>影響</th><th>風險值</th><th>狀態</th><th>負責人</th><th>緩解措施</th><th>操作</th></tr></thead>
+          <tbody id="risk-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Risk Modal -->
+<div class="modal-overlay" id="modal-add-risk">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">登錄風險</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">風險名稱 <span>*</span></label><input type="text" class="form-control" placeholder="描述潛在風險"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">所屬專案</label><select class="form-control" id="new-risk-project"></select></div>
+        <div class="form-group"><label class="form-label">負責人</label><select class="form-control" id="new-risk-owner"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">發生機率 (1-5)</label><input type="range" class="form-control" min="1" max="5" value="3"></div>
+        <div class="form-group"><label class="form-label">影響程度 (1-5)</label><input type="range" class="form-control" min="1" max="5" value="3"></div>
+      </div>
+      <div class="form-group"><label class="form-label">緩解措施</label><textarea class="form-control" rows="2" placeholder="描述如何降低此風險…"></textarea></div>
+      <div class="form-group"><label class="form-label">應變計畫</label><textarea class="form-control" rows="2" placeholder="若風險發生時的應對計畫…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('風險已登錄！','success');Utils.closeAllModals();"><i class="fas fa-check"></i>登錄</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const risks = Auth.data.risks();
+  const projects = Auth.data.projects();
+
+  // Modal populate
+  const rProj = document.getElementById('new-risk-project');
+  const rOwner = document.getElementById('new-risk-owner');
+  projects.forEach(p=>{rProj.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+  Auth.data.members().forEach(m=>{rOwner.innerHTML+=`<option>${m.name}</option>`;});
+
+  // Stats
+  const statsEl = document.getElementById('risk-stats');
+  const riskScore = r => r.probability * r.impact;
+  const critical = risks.filter(r=>riskScore(r)>=16).length;
+  const high = risks.filter(r=>riskScore(r)>=9&&riskScore(r)<16).length;
+  const med = risks.filter(r=>riskScore(r)>=4&&riskScore(r)<9).length;
+  const low = risks.filter(r=>riskScore(r)<4).length;
+  [{icon:'fa-exclamation-triangle',cls:'red',val:critical,lbl:'緊急風險'},
+   {icon:'fa-exclamation-circle',cls:'yellow',val:high,lbl:'高風險'},
+   {icon:'fa-info-circle',cls:'blue',val:med,lbl:'中風險'},
+   {icon:'fa-check-shield',cls:'green',val:low,lbl:'低風險'},
+  ].forEach(s=>{
+    statsEl.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div><div class="stat-content"><div class="stat-value">${s.val}</div><div class="stat-label">${s.lbl}</div></div></div>`;
+  });
+
+  // Risk Matrix
+  const matrixEl = document.getElementById('risk-matrix-grid');
+  matrixEl.innerHTML = '';
+  for (let impact=5; impact>=1; impact--) {
+    matrixEl.innerHTML += `<div style="font-size:11px;color:#64748b;text-align:right;padding-right:4px;">${impact}</div>`;
+    for (let prob=1; prob<=5; prob++) {
+      const score = prob * impact;
+      const color = score>=16?'#dc2626':score>=9?'#f97316':score>=4?'#fcd34d':score>=2?'#86efac':'#bbf7d0';
+      const textColor = score>=9?'#fff':score>=4?'#92400e':'#166534';
+      const risksHere = risks.filter(r=>r.probability===prob&&r.impact===impact);
+      matrixEl.innerHTML += `<div style="background:${color};color:${textColor};border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:${risksHere.length?'12px':'10px'};font-weight:700;cursor:pointer;title='${risksHere.map(r=>r.title).join(', ')}';" onclick="Utils.toast('機率${prob}×影響${impact}=風險值${score}'+' (${risksHere.length}個風險)','info')">
+        ${risksHere.length||''}${risksHere.length?'<br><span style="font-size:9px;">項</span>':''}
+      </div>`;
+    }
+  }
+
+  // High risk list
+  const highRiskEl = document.getElementById('high-risk-list');
+  const sorted = [...risks].sort((a,b)=>riskScore(b)-riskScore(a));
+  sorted.forEach(r=>{
+    const proj = projects.find(p=>p.id===r.projectId)||{name:'—'};
+    const score = riskScore(r);
+    const cls = score>=16?'danger':score>=9?'warning':score>=4?'info':'success';
+    highRiskEl.innerHTML += `<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span class="font-semibold">${r.title}</span>
+        <span class="badge badge-${cls}">${score}</span>
+      </div>
+      <div class="text-sm text-muted">${proj.name} · ${r.owner}</div>
+    </div>`;
+  });
+
+  // Risk Table
+  const tbody = document.getElementById('risk-tbody');
+  sorted.forEach(r=>{
+    const proj = projects.find(p=>p.id===r.projectId)||{name:'—'};
+    const score = riskScore(r);
+    const cls = score>=16?'danger':score>=9?'warning':score>=4?'info':'success';
+    tbody.innerHTML += `<tr>
+      <td class="font-semibold">${r.title}</td>
+      <td>${proj.name}</td>
+      <td style="text-align:center;font-weight:700;">${r.probability}</td>
+      <td style="text-align:center;font-weight:700;">${r.impact}</td>
+      <td style="text-align:center;"><span class="badge badge-${cls}" style="font-size:13px;">${score}</span></td>
+      <td>${Utils.statusBadge(r.status)}</td>
+      <td>${Utils.avatarHtml(r.owner,22)} <span class="text-sm">${r.owner}</span></td>
+      <td class="text-sm text-muted" style="max-width:200px;">${Utils.truncate(r.mitigation,60)}</td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="Utils.toast('${r.title}','info')"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-edit"></i></button>
+      </div></td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>

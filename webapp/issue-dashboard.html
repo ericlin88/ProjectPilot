@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問題儀表板 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item active" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-title">問題儀表板</div>
+          <div class="page-subtitle">全專案問題追蹤總覽，掌握缺陷與需求處理動態。</div>
+        </div>
+        <div class="page-actions">
+          <a href="issue-sla.html" class="btn btn-secondary"><i class="fas fa-clock"></i>SLA 管理</a>
+          <a href="issue-list.html" class="btn btn-secondary"><i class="fas fa-list-ul"></i>問題列表</a>
+          <button class="btn btn-primary" onclick="document.getElementById('modal-new-issue').classList.add('open')"><i class="fas fa-plus"></i>新增問題</button>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="stat-grid" id="kpi-grid"></div>
+
+      <!-- Charts Row -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- By Status -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-chart-donut" style="color:#2563eb;"></i>依狀態分布</div></div>
+          <div class="card-body" style="display:flex;align-items:center;gap:24px;">
+            <div style="position:relative;width:180px;height:180px;flex-shrink:0;">
+              <canvas id="chart-status"></canvas>
+            </div>
+            <div id="status-legend" style="flex:1;"></div>
+          </div>
+        </div>
+
+        <!-- By Priority -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-fire" style="color:#dc2626;"></i>依優先等級分布</div></div>
+          <div class="card-body" style="display:flex;align-items:center;gap:24px;">
+            <div style="position:relative;width:180px;height:180px;flex-shrink:0;">
+              <canvas id="chart-priority"></canvas>
+            </div>
+            <div id="priority-legend" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- By Type + By Project Row -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- By Type -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-tags" style="color:#7c3aed;"></i>依類型分布</div></div>
+          <div class="card-body">
+            <canvas id="chart-type" height="180"></canvas>
+          </div>
+        </div>
+
+        <!-- By Project -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-folder" style="color:#0891b2;"></i>依專案分布</div></div>
+          <div class="card-body">
+            <canvas id="chart-project" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Assignee workload + Recent critical -->
+      <div class="grid-2">
+        <!-- Assignee Workload -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-user-clock" style="color:#d97706;"></i>負責人工作量</div></div>
+          <div class="card-body">
+            <div id="assignee-workload"></div>
+          </div>
+        </div>
+
+        <!-- Recent / Critical Issues -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-fire" style="color:#dc2626;"></i>高優先問題</div>
+            <a href="issue-list.html" class="btn btn-ghost btn-sm">查看全部 <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div id="critical-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- New Issue Modal -->
+<div class="modal-overlay" id="modal-new-issue">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title"><i class="fas fa-bug" style="color:#dc2626;margin-right:8px;"></i>新增問題</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">問題標題 <span>*</span></label><input type="text" class="form-control" placeholder="簡短描述問題"></div>
+      <div class="form-group"><label class="form-label">問題描述</label><textarea class="form-control" rows="4" placeholder="詳細描述問題的重現步驟、影響範圍、錯誤訊息等…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">所屬專案 <span>*</span></label><select class="form-control" id="new-issue-project"></select></div>
+        <div class="form-group"><label class="form-label">類型</label><select class="form-control"><option value="bug">缺陷 (Bug)</option><option value="enhancement">需求</option><option value="task">任務</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">優先等級</label><select class="form-control"><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="critical">緊急</option></select></div>
+        <div class="form-group"><label class="form-label">負責人</label><select class="form-control" id="new-issue-assignee"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">截止日期</label><input type="date" class="form-control"></div>
+        <div class="form-group"><label class="form-label">SLA (小時)</label><input type="number" class="form-control" value="8"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('問題已建立！','success');Utils.closeAllModals();"><i class="fas fa-check"></i>建立問題</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const issues = Auth.data.issues();
+  const projects = Auth.data.projects();
+
+  // Populate modal
+  const niProj = document.getElementById('new-issue-project');
+  projects.forEach(p => { niProj.innerHTML += `<option value="${p.id}">${p.name}</option>`; });
+  const niAssign = document.getElementById('new-issue-assignee');
+  Auth.data.members().forEach(m => { niAssign.innerHTML += `<option>${m.name}</option>`; });
+
+  // ---- KPIs ----
+  const total    = issues.length;
+  const open     = issues.filter(i => i.status === 'open').length;
+  const inProg   = issues.filter(i => i.status === 'in-progress').length;
+  const resolved = issues.filter(i => i.status === 'resolved' || i.status === 'closed').length;
+  const critical = issues.filter(i => i.priority === 'critical').length;
+  const overdue  = issues.filter(i => Utils.isOverdue(i.dueDate) && i.status !== 'resolved' && i.status !== 'closed').length;
+
+  const kpis = [
+    { icon: 'fa-bug',       cls: 'blue',   val: total,    lbl: '總問題數' },
+    { icon: 'fa-inbox',     cls: 'yellow', val: open,     lbl: '開啟中' },
+    { icon: 'fa-spinner',   cls: 'blue',   val: inProg,   lbl: '處理中' },
+    { icon: 'fa-check',     cls: 'green',  val: resolved, lbl: '已解決' },
+    { icon: 'fa-fire',      cls: 'red',    val: critical, lbl: '緊急' },
+    { icon: 'fa-clock',     cls: 'red',    val: overdue,  lbl: '逾期' },
+  ];
+  const kpiGrid = document.getElementById('kpi-grid');
+  kpiGrid.style.gridTemplateColumns = 'repeat(6,1fr)';
+  kpis.forEach(k => {
+    kpiGrid.innerHTML += `<div class="stat-card"><div class="stat-icon ${k.cls}"><i class="fas ${k.icon}"></i></div><div class="stat-content"><div class="stat-value">${k.val}</div><div class="stat-label">${k.lbl}</div></div></div>`;
+  });
+
+  // ---- Chart helpers ----
+  const makeDonut = (id, labels, data, colors) => {
+    const ctx = document.getElementById(id).getContext('2d');
+    return new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+      options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.raw} 個` } } }, animation: { animateRotate: true } }
+    });
+  };
+
+  const makeBar = (id, labels, data, colors) => {
+    const ctx = document.getElementById(id).getContext('2d');
+    return new Chart(ctx, {
+      type: 'bar',
+      data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4, borderWidth: 0 }] },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  };
+
+  const makeLegend = (containerId, labels, data, colors) => {
+    const el = document.getElementById(containerId);
+    const total = data.reduce((a, b) => a + b, 0);
+    el.innerHTML = labels.map((l, i) => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:${colors[i]};flex-shrink:0;"></div>
+        <div style="flex:1;font-size:13px;color:#475569;">${l}</div>
+        <div style="font-weight:600;font-size:13px;">${data[i]}</div>
+        <div style="font-size:11px;color:#94a3b8;width:36px;text-align:right;">${total ? Math.round(data[i]/total*100) : 0}%</div>
+      </div>
+    `).join('');
+  };
+
+  // Status chart
+  const statusLabels = ['開啟', '處理中', '已解決', '已關閉'];
+  const statusData   = ['open','in-progress','resolved','closed'].map(s => issues.filter(i => i.status === s).length);
+  const statusColors = ['#2563eb','#d97706','#16a34a','#64748b'];
+  makeDonut('chart-status', statusLabels, statusData, statusColors);
+  makeLegend('status-legend', statusLabels, statusData, statusColors);
+
+  // Priority chart
+  const prioLabels = ['緊急', '高', '中', '低'];
+  const prioData   = ['critical','high','medium','low'].map(p => issues.filter(i => i.priority === p).length);
+  const prioColors = ['#dc2626','#ea580c','#d97706','#16a34a'];
+  makeDonut('chart-priority', prioLabels, prioData, prioColors);
+  makeLegend('priority-legend', prioLabels, prioData, prioColors);
+
+  // Type chart (horizontal bar)
+  const typeMap = { bug: '缺陷', enhancement: '需求', task: '任務' };
+  const typeLabels = Object.values(typeMap);
+  const typeData   = Object.keys(typeMap).map(t => issues.filter(i => i.type === t).length);
+  const typeColors = ['#dc2626','#2563eb','#16a34a'];
+  makeBar('chart-type', typeLabels, typeData, typeColors);
+
+  // Project chart
+  const projLabels = projects.map(p => p.code);
+  const projData   = projects.map(p => issues.filter(i => i.projectId === p.id).length);
+  const projColors = ['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#dc2626'];
+  makeBar('chart-project', projLabels, projData, projColors);
+
+  // ---- Assignee Workload ----
+  const assignees = [...new Set(issues.map(i => i.assignee))];
+  const workloadEl = document.getElementById('assignee-workload');
+  const maxCount = Math.max(...assignees.map(a => issues.filter(i => i.assignee === a && i.status !== 'resolved' && i.status !== 'closed').length));
+  workloadEl.innerHTML = assignees.map(a => {
+    const active  = issues.filter(i => i.assignee === a && (i.status === 'open' || i.status === 'in-progress')).length;
+    const done    = issues.filter(i => i.assignee === a && (i.status === 'resolved' || i.status === 'closed')).length;
+    const total   = issues.filter(i => i.assignee === a).length;
+    const pct     = maxCount ? Math.round(active / maxCount * 100) : 0;
+    return `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${Utils.avatarHtml(a, 26)}
+            <span style="font-size:13px;font-weight:600;">${a}</span>
+          </div>
+          <div style="font-size:12px;color:#475569;">處理中 <strong>${active}</strong> / 完成 <strong>${done}</strong> / 共 <strong>${total}</strong></div>
+        </div>
+        <div style="background:#f1f5f9;border-radius:99px;height:6px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${active>3?'#dc2626':active>1?'#d97706':'#2563eb'};border-radius:99px;transition:width .4s;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // ---- Critical / High Issues ----
+  const criticalIssues = issues
+    .filter(i => (i.priority === 'critical' || i.priority === 'high') && i.status !== 'resolved' && i.status !== 'closed')
+    .sort((a, b) => (a.priority === 'critical' ? -1 : 1));
+
+  const criticalEl = document.getElementById('critical-list');
+  if (!criticalIssues.length) {
+    criticalEl.innerHTML = '<div class="empty-state" style="padding:32px;"><i class="fas fa-check-circle" style="color:#16a34a;"></i><h3>沒有高優先問題</h3></div>';
+  } else {
+    criticalIssues.forEach(i => {
+      const proj = projects.find(p => p.id === i.projectId) || { name: '—' };
+      const overdue = Utils.isOverdue(i.dueDate) && i.status !== 'resolved';
+      criticalEl.innerHTML += `
+        <a href="issue-detail.html?id=${i.id}" style="display:block;padding:12px 16px;border-bottom:1px solid #f1f5f9;text-decoration:none;transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="margin-top:2px;">${Utils.statusBadge(i.priority)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i.title}</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
+                <span style="font-size:11px;color:#94a3b8;">${i.code}</span>
+                <span style="font-size:11px;color:#94a3b8;">·</span>
+                <span style="font-size:11px;color:#475569;">${proj.name}</span>
+                ${overdue ? `<span style="font-size:11px;color:#dc2626;font-weight:600;">⚠ 逾期</span>` : ''}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              ${Utils.avatarHtml(i.assignee, 24)}
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${Utils.formatDate(i.dueDate)}</div>
+            </div>
+          </div>
+        </a>
+      `;
+    });
+  }
+});
+</script>
+</body>
+</html>

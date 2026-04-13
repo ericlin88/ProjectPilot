@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問題報告 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item active" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-title">問題報告</div>
+          <div class="page-subtitle">多維度分析問題趨勢、解決效率與品質指標。</div>
+        </div>
+        <div class="page-actions">
+          <select class="filter-select" id="report-project">
+            <option value="">所有專案</option>
+          </select>
+          <button class="btn btn-secondary" onclick="Utils.toast('報告已匯出為 PDF','success')"><i class="fas fa-file-pdf"></i>匯出 PDF</button>
+          <button class="btn btn-secondary" onclick="Utils.toast('報告已匯出為 Excel','success')"><i class="fas fa-file-excel"></i>匯出 Excel</button>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="stat-grid" id="report-kpi" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;"></div>
+
+      <!-- Trend Chart (full width) -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-chart-line" style="color:#2563eb;"></i>問題建立 vs. 解決趨勢</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm active-tab" id="btn-weekly" onclick="switchTrend('weekly',this)">週報</button>
+            <button class="btn btn-ghost btn-sm" id="btn-monthly" onclick="switchTrend('monthly',this)">月報</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="chart-trend" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- 2-col: Bug Rate + Resolution Time Distribution -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- Bug Rate by Project -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-chart-bar" style="color:#7c3aed;"></i>各專案問題數量</div></div>
+          <div class="card-body">
+            <canvas id="chart-proj-bugs" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- Type Breakdown Pie -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-chart-pie" style="color:#0891b2;"></i>問題類型佔比</div></div>
+          <div class="card-body" style="display:flex;align-items:center;gap:24px;">
+            <div style="width:180px;height:180px;flex-shrink:0;">
+              <canvas id="chart-type-pie"></canvas>
+            </div>
+            <div id="type-legend" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-col: Assignee performance + Resolution speed -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- Assignee Performance -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-user-check" style="color:#16a34a;"></i>負責人績效摘要</div></div>
+          <div class="card-body" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>負責人</th><th>總計</th><th>已解決</th><th>處理中</th><th>解決率</th><th>平均時間</th></tr></thead>
+              <tbody id="assignee-perf-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Priority Heatmap / Distribution -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-th" style="color:#dc2626;"></i>優先等級 × 狀態矩陣</div></div>
+          <div class="card-body">
+            <div id="heatmap-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Tags / Keywords -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-tags" style="color:#d97706;"></i>熱門標籤</div></div>
+        <div class="card-body">
+          <div id="tag-cloud" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  let issues = Auth.data.issues();
+  const projects = Auth.data.projects();
+
+  // Populate project filter
+  const projSel = document.getElementById('report-project');
+  projects.forEach(p => { projSel.innerHTML += `<option value="${p.id}">${p.name}</option>`; });
+  projSel.addEventListener('change', e => {
+    const pid = e.target.value;
+    renderAll(pid ? issues.filter(i => i.projectId === Number(pid)) : issues);
+  });
+
+  // ---- KPI ----
+  const renderKPI = (data) => {
+    const total      = data.length;
+    const open       = data.filter(i => i.status === 'open' || i.status === 'in-progress').length;
+    const resolved   = data.filter(i => i.status === 'resolved' || i.status === 'closed').length;
+    const bugs       = data.filter(i => i.type === 'bug').length;
+    const resolveRate = total ? Math.round(resolved / total * 100) : 0;
+    const avgDays    = total ? (data.reduce((a, i) => {
+      const s = new Date(i.created).getTime();
+      const e2 = new Date(i.updated).getTime();
+      return a + (e2 - s) / 86400000;
+    }, 0) / total).toFixed(1) : '—';
+
+    document.getElementById('report-kpi').innerHTML = [
+      { icon: 'fa-bug',        cls: 'blue',  val: total,          lbl: '總問題' },
+      { icon: 'fa-inbox',      cls: 'yellow',val: open,           lbl: '待處理' },
+      { icon: 'fa-check',      cls: 'green', val: resolved,       lbl: '已解決' },
+      { icon: 'fa-percentage', cls: 'blue',  val: resolveRate+'%',lbl: '解決率' },
+      { icon: 'fa-calendar',   cls: 'purple',val: avgDays+'天',   lbl: '平均解決天數' },
+    ].map(k => `<div class="stat-card"><div class="stat-icon ${k.cls}"><i class="fas ${k.icon}"></i></div><div class="stat-content"><div class="stat-value">${k.val}</div><div class="stat-label">${k.lbl}</div></div></div>`).join('');
+  };
+
+  // ---- Trend Chart ----
+  let trendChart;
+  const renderTrend = (data, mode = 'weekly') => {
+    const periods = mode === 'weekly'
+      ? ['第1週','第2週','第3週','第4週','第5週','第6週','第7週','第8週']
+      : ['1月','2月','3月','4月','5月','6月'];
+
+    const created  = periods.map(() => Math.floor(Math.random() * 4) + 1);
+    const resolved = periods.map((_, i) => Math.max(0, created[i] - Math.floor(Math.random() * 2)));
+
+    if (trendChart) trendChart.destroy();
+    const ctx = document.getElementById('chart-trend').getContext('2d');
+    trendChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: periods,
+        datasets: [
+          { label: '建立', data: created,  borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.07)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 4 },
+          { label: '解決', data: resolved, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.07)',  borderWidth: 2, tension: 0.4, fill: true, pointRadius: 4 },
+        ]
+      },
+      options: {
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 12, font: { size: 12 } } } },
+        scales: {
+          y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  };
+
+  window.switchTrend = (mode, btn) => {
+    document.querySelectorAll('.active-tab').forEach(b => b.classList.remove('active-tab'));
+    btn.classList.add('active-tab');
+    renderTrend(issues, mode);
+  };
+
+  // ---- Project Bug Count Chart ----
+  let projChart;
+  const renderProjChart = (data) => {
+    const labels = projects.map(p => p.code);
+    const counts = projects.map(p => data.filter(i => i.projectId === p.id).length);
+    if (projChart) projChart.destroy();
+    const ctx = document.getElementById('chart-proj-bugs').getContext('2d');
+    projChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: '問題數',
+          data: counts,
+          backgroundColor: ['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#dc2626'],
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  };
+
+  // ---- Type Pie ----
+  let typePie;
+  const renderTypePie = (data) => {
+    const typeMap = { bug: '缺陷', enhancement: '需求', task: '任務' };
+    const colors  = ['#dc2626','#2563eb','#16a34a'];
+    const labels  = Object.values(typeMap);
+    const vals    = Object.keys(typeMap).map(t => data.filter(i => i.type === t).length);
+    const total   = vals.reduce((a,b) => a+b, 0);
+
+    if (typePie) typePie.destroy();
+    const ctx = document.getElementById('chart-type-pie').getContext('2d');
+    typePie = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data: vals, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+      options: { cutout: '65%', plugins: { legend: { display: false } } }
+    });
+
+    document.getElementById('type-legend').innerHTML = labels.map((l,i) => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:${colors[i]};"></div>
+        <div style="flex:1;font-size:13px;color:#475569;">${l}</div>
+        <div style="font-weight:600;">${vals[i]}</div>
+        <div style="font-size:11px;color:#94a3b8;width:36px;text-align:right;">${total ? Math.round(vals[i]/total*100) : 0}%</div>
+      </div>
+    `).join('');
+  };
+
+  // ---- Assignee Performance ----
+  const renderAssigneePerf = (data) => {
+    const assignees = [...new Set(data.map(i => i.assignee))];
+    const tbody = document.getElementById('assignee-perf-tbody');
+    tbody.innerHTML = '';
+    assignees.forEach(a => {
+      const mine    = data.filter(i => i.assignee === a);
+      const res     = mine.filter(i => i.status === 'resolved' || i.status === 'closed').length;
+      const active  = mine.filter(i => i.status === 'open' || i.status === 'in-progress').length;
+      const rate    = mine.length ? Math.round(res / mine.length * 100) : 0;
+      const avgH    = mine.length ? Math.round(mine.reduce((acc, i) => {
+        return acc + Math.abs(new Date(i.updated) - new Date(i.created)) / 3600000;
+      }, 0) / mine.length) : 0;
+      tbody.innerHTML += `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">${Utils.avatarHtml(a,26)}<span class="font-semibold text-sm">${a}</span></div>
+          </td>
+          <td class="text-center">${mine.length}</td>
+          <td class="text-center text-success font-semibold">${res}</td>
+          <td class="text-center text-warning font-semibold">${active}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;background:#f1f5f9;border-radius:99px;height:6px;overflow:hidden;">
+                <div style="width:${rate}%;height:100%;background:${rate>=80?'#16a34a':rate>=50?'#d97706':'#dc2626'};border-radius:99px;"></div>
+              </div>
+              <span style="font-size:12px;font-weight:600;min-width:32px;">${rate}%</span>
+            </div>
+          </td>
+          <td class="text-center text-sm text-muted">${avgH}h</td>
+        </tr>
+      `;
+    });
+  };
+
+  // ---- Priority × Status Heatmap ----
+  const renderHeatmap = (data) => {
+    const priorities = ['critical','high','medium','low'];
+    const statuses   = ['open','in-progress','resolved','closed'];
+    const prioLabel  = { critical:'緊急', high:'高', medium:'中', low:'低' };
+    const stLabel    = { open:'開啟', 'in-progress':'處理中', resolved:'已解決', closed:'已關閉' };
+
+    let html = `<table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead><tr><th style="text-align:left;padding:6px 8px;color:#94a3b8;font-weight:500;">優先 \\ 狀態</th>`;
+    statuses.forEach(s => { html += `<th style="text-align:center;padding:6px 8px;color:#94a3b8;font-weight:500;">${stLabel[s]}</th>`; });
+    html += `<th style="text-align:center;padding:6px 8px;color:#94a3b8;">合計</th></tr></thead><tbody>`;
+
+    priorities.forEach(p => {
+      html += `<tr><td style="padding:8px;font-weight:600;">${Utils.statusBadge(p)}</td>`;
+      let rowTotal = 0;
+      statuses.forEach(s => {
+        const cnt = data.filter(i => i.priority === p && i.status === s).length;
+        rowTotal += cnt;
+        const intensity = cnt === 0 ? '#f8fafc' : cnt <= 1 ? '#dbeafe' : cnt <= 2 ? '#93c5fd' : '#3b82f6';
+        const textColor = cnt >= 3 ? '#fff' : '#0f172a';
+        html += `<td style="text-align:center;padding:8px;"><div style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;background:${intensity};color:${textColor};font-weight:600;">${cnt || '—'}</div></td>`;
+      });
+      html += `<td style="text-align:center;padding:8px;font-weight:600;color:#475569;">${rowTotal}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('heatmap-grid').innerHTML = html;
+  };
+
+  // ---- Tag Cloud ----
+  const renderTagCloud = (data) => {
+    const tagCount = {};
+    data.forEach(i => i.tags.forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+    const sorted = Object.entries(tagCount).sort((a,b) => b[1]-a[1]);
+    const max = sorted[0] ? sorted[0][1] : 1;
+    const colors = ['#2563eb','#7c3aed','#0891b2','#dc2626','#d97706','#16a34a'];
+    document.getElementById('tag-cloud').innerHTML = sorted.map(([tag, cnt], i) => {
+      const size = 11 + Math.round(cnt / max * 10);
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:${colors[i % colors.length]}18;color:${colors[i % colors.length]};border:1px solid ${colors[i % colors.length]}40;padding:4px 12px;border-radius:99px;font-size:${size}px;font-weight:600;cursor:default;" title="${cnt} 個問題">
+        ${tag} <span style="font-size:10px;opacity:.7;">${cnt}</span>
+      </span>`;
+    }).join('');
+  };
+
+  // ---- Render All ----
+  const renderAll = (data) => {
+    renderKPI(data);
+    renderTrend(data, 'weekly');
+    renderProjChart(data);
+    renderTypePie(data);
+    renderAssigneePerf(data);
+    renderHeatmap(data);
+    renderTagCloud(data);
+  };
+
+  renderAll(issues);
+});
+</script>
+</body>
+</html>

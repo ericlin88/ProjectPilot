@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>儀表板 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">P</div>
+      <div class="logo-text">Project<span>Pilot</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">總覽</div>
+        <a class="nav-item active" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout" title="點擊登出">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar">林</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">林志明</div>
+          <div class="user-role current-user-role" id="sidebar-user-role">IT 部門主管</div>
+        </div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="搜尋專案、任務、問題…">
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" title="通知" onclick="location.href='issue-list.html'">
+          <i class="fas fa-bell"></i>
+          <span class="badge notif-badge">3</span>
+        </button>
+        <button class="header-btn" title="新增任務" onclick="document.getElementById('modal-add-task').classList.add('open')">
+          <i class="fas fa-plus"></i>
+        </button>
+        <div class="header-divider"></div>
+        <div class="header-user">
+          <div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div>
+          <span class="user-name" id="header-user-name">林志明</span>
+          <i class="fas fa-chevron-down" style="font-size:10px;color:#94a3b8;"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-title">儀表板</div>
+          <div class="page-subtitle" id="dashboard-greeting">早安！以下是今日的專案摘要。</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="location.href='reports.html'"><i class="fas fa-download"></i>匯出報告</button>
+          <button class="btn btn-primary" onclick="location.href='projects.html'"><i class="fas fa-plus"></i>新增專案</button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <!-- Charts Row -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-line" style="color:#2563eb;margin-right:6px;"></i>專案進度趨勢</div>
+            <select class="filter-select" id="trend-period" style="font-size:12px;">
+              <option>近 6 個月</option><option>近 3 個月</option><option>近 12 個月</option>
+            </select>
+          </div>
+          <div class="card-body p-0" style="padding:16px;">
+            <div style="height:220px;"><canvas id="chart-trend"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-doughnut" style="color:#7c3aed;margin-right:6px;"></i>專案狀態分佈</div>
+          </div>
+          <div class="card-body" style="display:flex;align-items:center;gap:24px;">
+            <div style="width:160px;height:160px;flex-shrink:0;"><canvas id="chart-status"></canvas></div>
+            <div id="status-legend" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="grid-2">
+        <!-- Active Projects -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-folder-open" style="color:#2563eb;margin-right:6px;"></i>進行中專案</div>
+            <a href="projects.html" class="btn btn-ghost btn-sm">查看全部 <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="card-body p-0">
+            <div id="active-projects-list"></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-history" style="color:#16a34a;margin-right:6px;"></i>最近動態</div>
+          </div>
+          <div class="card-body p-0" style="padding:16px;">
+            <div class="timeline" id="activity-timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues & Milestones -->
+      <div class="grid-2 mt-4">
+        <!-- Open Issues -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-bug" style="color:#dc2626;margin-right:6px;"></i>待處理問題</div>
+            <a href="issue-list.html" class="btn btn-ghost btn-sm">查看全部</a>
+          </div>
+          <div class="card-body p-0">
+            <div id="open-issues-list"></div>
+          </div>
+        </div>
+
+        <!-- Upcoming Milestones -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-flag" style="color:#d97706;margin-right:6px;"></i>即將到期里程碑</div>
+            <a href="milestones.html" class="btn btn-ghost btn-sm">查看全部</a>
+          </div>
+          <div class="card-body p-0">
+            <div id="milestones-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="modal-add-task">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">快速新增任務</div>
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">任務名稱 <span>*</span></label>
+        <input type="text" class="form-control" placeholder="輸入任務名稱">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">所屬專案</label>
+          <select class="form-control" id="quick-task-project"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">優先等級</label>
+          <select class="form-control">
+            <option value="low">低</option><option value="medium" selected>中</option>
+            <option value="high">高</option><option value="critical">緊急</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">負責人</label>
+          <select class="form-control" id="quick-task-assignee"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">截止日期</label>
+          <input type="date" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('任務已建立！','success');Utils.closeAllModals();">
+        <i class="fas fa-check"></i>建立任務
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+
+  // Greeting
+  const h = new Date().getHours();
+  const g = h < 12 ? '早安' : h < 18 ? '午安' : '晚安';
+  document.getElementById('dashboard-greeting').textContent =
+    `${g}，${Auth.currentUser()?.name || ''}！以下是今日的專案摘要。`;
+
+  const projects  = Auth.data.projects();
+  const tasks     = Auth.data.tasks();
+  const issues    = Auth.data.issues();
+  const milestones = Auth.data.milestones();
+  const activities = Auth.data.activities();
+
+  // ---- Stat Cards ----
+  const active = projects.filter(p => p.status === 'active').length;
+  const openIssues = issues.filter(i => i.status === 'open' || i.status === 'in-progress').length;
+  const nearDue = milestones.filter(m => { const d = Utils.daysUntil(m.dueDate); return d !== null && d >= 0 && d <= 14 && m.status !== 'completed'; }).length;
+  const avgProgress = Math.round(projects.reduce((s, p) => s + p.progress, 0) / projects.length);
+  const totalBudget = Auth.data.budget().reduce((s, b) => s + b.allocated, 0);
+  const spentBudget = Auth.data.budget().reduce((s, b) => s + b.spent, 0);
+
+  const stats = [
+    { icon: 'fa-folder-open', cls: 'blue',   value: projects.length, label: '總專案數',     change: `${active} 個進行中`, dir: 'up' },
+    { icon: 'fa-tasks',       cls: 'green',  value: tasks.filter(t => t.status !== 'completed').length, label: '進行中任務', change: `${tasks.filter(t=>t.status==='completed').length} 個已完成`, dir: 'neutral' },
+    { icon: 'fa-bug',         cls: 'red',    value: openIssues, label: '待處理問題',         change: issues.filter(i=>i.priority==='critical'&&(i.status==='open'||i.status==='in-progress')).length + ' 個緊急', dir: 'down' },
+    { icon: 'fa-flag',        cls: 'yellow', value: nearDue,    label: '即將到期里程碑',     change: '14 天內到期', dir: nearDue > 2 ? 'down' : 'neutral' },
+    { icon: 'fa-chart-line',  cls: 'purple', value: avgProgress + '%', label: '平均專案進度', change: '較上週 +2%', dir: 'up' },
+    { icon: 'fa-dollar-sign', cls: 'cyan',   value: Math.round(spentBudget/totalBudget*100) + '%', label: '預算使用率', change: Utils.formatCurrency(spentBudget) + ' 已使用', dir: 'neutral' },
+  ];
+
+  const statGrid = document.getElementById('stat-grid');
+  stats.forEach(s => {
+    statGrid.innerHTML += `
+      <div class="stat-card animate-fade">
+        <div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div>
+        <div class="stat-content">
+          <div class="stat-value">${s.value}</div>
+          <div class="stat-label">${s.label}</div>
+          <div class="stat-change ${s.dir}">
+            <i class="fas fa-${s.dir==='up'?'arrow-up':s.dir==='down'?'arrow-down':'minus'}"></i>
+            ${s.change}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // ---- Trend Chart ----
+  Utils.createLineChart(
+    document.getElementById('chart-trend').getContext('2d'),
+    ['1月', '2月', '3月', '4月', '5月', '6月'],
+    [
+      { label: '進行中', data: [3,3,4,4,5,4], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.1)', tension: .4, fill: true, pointRadius: 3 },
+      { label: '已完成', data: [0,0,0,1,1,2], borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.1)', tension: .4, fill: true, pointRadius: 3 },
+      { label: '問題數', data: [2,3,5,6,7,8], borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,.05)', tension: .4, fill: true, pointRadius: 3 },
+    ]
+  );
+
+  // ---- Status Chart ----
+  const statusMap = {};
+  projects.forEach(p => { statusMap[p.status] = (statusMap[p.status]||0) + 1; });
+  const sLabels = { active:'進行中', planning:'規劃中', completed:'已完成', 'on-hold':'暫停' };
+  const sColors = { active:'#2563eb', planning:'#0891b2', completed:'#16a34a', 'on-hold':'#d97706' };
+  const sKeys = Object.keys(statusMap);
+  Utils.createDoughnutChart(
+    document.getElementById('chart-status').getContext('2d'),
+    sKeys.map(k => sLabels[k]||k),
+    sKeys.map(k => statusMap[k]),
+    sKeys.map(k => sColors[k]||'#94a3b8')
+  );
+  const legend = document.getElementById('status-legend');
+  sKeys.forEach(k => {
+    legend.innerHTML += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:${sColors[k]||'#94a3b8'};flex-shrink:0;"></div>
+      <span style="font-size:12px;color:#475569;">${sLabels[k]||k}</span>
+      <span style="font-size:13px;font-weight:700;margin-left:auto;">${statusMap[k]}</span>
+    </div>`;
+  });
+
+  // ---- Active Projects ----
+  const projList = document.getElementById('active-projects-list');
+  projects.filter(p => p.status === 'active' || p.status === 'planning').slice(0, 5).forEach(p => {
+    const color = p.priority === 'critical' ? 'red' : p.priority === 'high' ? 'yellow' : 'blue';
+    projList.innerHTML += `
+      <div onclick="location.href='project-detail.html?id=${p.id}'" style="padding:14px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <span style="font-size:10px;color:#94a3b8;font-weight:600;">${p.code}</span>
+            <div style="font-size:13px;font-weight:600;margin-top:2px;">${p.name}</div>
+          </div>
+          <div>${Utils.statusBadge(p.status)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="flex:1;">${Utils.progressBar(p.progress, color)}</div>
+          <span style="font-size:12px;font-weight:700;color:#475569;white-space:nowrap;">${p.progress}%</span>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:11px;color:#94a3b8;">
+          <span><i class="fas fa-user" style="margin-right:4px;"></i>${p.pm}</span>
+          <span><i class="fas fa-calendar" style="margin-right:4px;"></i>${Utils.formatDate(p.endDate)}</span>
+          <span><i class="fas fa-users" style="margin-right:4px;"></i>${p.team.length} 人</span>
+        </div>
+      </div>`;
+  });
+
+  // ---- Activity Timeline ----
+  const timeline = document.getElementById('activity-timeline');
+  const typeColors = { task:'#2563eb', issue:'#dc2626', change:'#d97706', milestone:'#16a34a', document:'#0891b2', project:'#7c3aed', risk:'#dc2626' };
+  const typeIcons  = { task:'fa-tasks', issue:'fa-bug', change:'fa-code-branch', milestone:'fa-flag', document:'fa-file-alt', project:'fa-folder', risk:'fa-exclamation-triangle' };
+  activities.forEach(a => {
+    const color = typeColors[a.type] || '#94a3b8';
+    const icon  = typeIcons[a.type]  || 'fa-circle';
+    timeline.innerHTML += `
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:${color};background:#fff;">
+          <i class="fas ${icon}" style="font-size:7px;color:${color};position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></i>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-time">${Utils.timeAgo(a.time)}</div>
+          <div class="timeline-text"><strong>${a.user}</strong> ${a.action}<br><span style="color:#2563eb;font-size:12px;">${a.target}</span></div>
+        </div>
+      </div>`;
+  });
+
+  // ---- Open Issues ----
+  const issueList = document.getElementById('open-issues-list');
+  issues.filter(i => i.status === 'open' || i.status === 'in-progress').slice(0, 5).forEach(i => {
+    issueList.innerHTML += `
+      <div onclick="location.href='issue-detail.html?id=${i.id}'" style="padding:12px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:10px;color:#94a3b8;font-weight:600;flex-shrink:0;">${i.code}</span>
+          <span style="font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i.title}</span>
+          ${Utils.statusBadge(i.priority)}
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">
+          <i class="fas fa-user" style="margin-right:4px;"></i>${i.assignee} &nbsp;
+          <i class="fas fa-calendar" style="margin-right:4px;"></i>${Utils.formatDate(i.dueDate)}
+        </div>
+      </div>`;
+  });
+
+  // ---- Milestones ----
+  const mlList = document.getElementById('milestones-list');
+  milestones.filter(m => m.status !== 'completed')
+    .sort((a,b) => new Date(a.dueDate)-new Date(b.dueDate)).slice(0,5).forEach(m => {
+    const days = Utils.daysUntil(m.dueDate);
+    const overdue = days < 0;
+    mlList.innerHTML += `
+      <div onclick="location.href='milestones.html'" style="padding:12px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-flag" style="color:${overdue?'#dc2626':'#d97706'};font-size:12px;flex-shrink:0;"></i>
+          <span style="font-size:13px;font-weight:600;flex:1;">${m.name}</span>
+          <span style="font-size:11px;font-weight:700;color:${overdue?'#dc2626':days<=7?'#d97706':'#16a34a'};">${overdue?`逾期 ${-days} 天`:days===0?'今天到期':`${days} 天後`}</span>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">
+          <i class="fas fa-user" style="margin-right:4px;"></i>${m.owner} &nbsp;
+          <i class="fas fa-calendar" style="margin-right:4px;"></i>${Utils.formatDate(m.dueDate)}
+        </div>
+      </div>`;
+  });
+
+  // Quick Task Modal - populate selects
+  const projSelect = document.getElementById('quick-task-project');
+  projects.forEach(p => { projSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`; });
+  const assignSelect = document.getElementById('quick-task-assignee');
+  Auth.data.members().forEach(m => { assignSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`; });
+});
+</script>
+</body>
+</html>

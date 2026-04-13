@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>里程碑 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item active" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋里程碑…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">里程碑管理</div><div class="page-subtitle">追蹤所有專案的重要里程碑與交付成果。</div></div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="document.getElementById('modal-add-milestone').classList.add('open')"><i class="fas fa-plus"></i>新增里程碑</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);" id="ml-stats"></div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="filter-select" id="filter-status"><option value="">所有狀態</option><option value="pending">待處理</option><option value="in-progress">進行中</option><option value="completed">已完成</option></select>
+          <select class="filter-select" id="filter-project"><option value="">所有專案</option></select>
+        </div>
+      </div>
+
+      <!-- Timeline View -->
+      <div class="grid-2">
+        <div>
+          <div id="milestones-container"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">即將到期 (14天內)</div></div>
+          <div class="card-body p-0" id="upcoming-milestones"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Milestone Modal -->
+<div class="modal-overlay" id="modal-add-milestone">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">新增里程碑</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">里程碑名稱 <span>*</span></label><input type="text" class="form-control" placeholder="輸入里程碑名稱"></div>
+      <div class="form-group"><label class="form-label">描述</label><textarea class="form-control" rows="2" placeholder="里程碑說明…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">所屬專案</label><select class="form-control" id="new-ml-project"></select></div>
+        <div class="form-group"><label class="form-label">負責人</label><select class="form-control" id="new-ml-owner"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">目標日期 <span>*</span></label><input type="date" class="form-control"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('里程碑已建立！','success');Utils.closeAllModals();"><i class="fas fa-check"></i>建立</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const milestones = Auth.data.milestones();
+  const projects = Auth.data.projects();
+
+  // Populate filters/modal
+  const pFilter = document.getElementById('filter-project');
+  const newMlProj = document.getElementById('new-ml-project');
+  projects.forEach(p=>{ pFilter.innerHTML+=`<option value="${p.id}">${p.name}</option>`; newMlProj.innerHTML+=`<option value="${p.id}">${p.name}</option>`; });
+  const newMlOwner = document.getElementById('new-ml-owner');
+  Auth.data.members().forEach(m=>{ newMlOwner.innerHTML+=`<option>${m.name}</option>`; });
+
+  // Stats
+  const statsEl = document.getElementById('ml-stats');
+  const done = milestones.filter(m=>m.status==='completed').length;
+  const pending = milestones.filter(m=>m.status==='pending').length;
+  const overdue = milestones.filter(m=>Utils.isOverdue(m.dueDate)&&m.status!=='completed').length;
+  const upcoming = milestones.filter(m=>{ const d=Utils.daysUntil(m.dueDate); return d>=0&&d<=14&&m.status!=='completed'; }).length;
+  [{icon:'fa-flag',cls:'blue',val:milestones.length,lbl:'總里程碑'},
+   {icon:'fa-check-circle',cls:'green',val:done,lbl:'已完成'},
+   {icon:'fa-clock',cls:'yellow',val:upcoming,lbl:'即將到期 (14天)'},
+   {icon:'fa-exclamation-circle',cls:'red',val:overdue,lbl:'已逾期'},
+  ].forEach(s=>{
+    statsEl.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}"><i class="fas ${s.icon}"></i></div><div class="stat-content"><div class="stat-value">${s.val}</div><div class="stat-label">${s.lbl}</div></div></div>`;
+  });
+
+  function render(filterStatus, filterProjId) {
+    const filtered = milestones.filter(m=>
+      (!filterStatus||m.status===filterStatus)&&
+      (!filterProjId||m.projectId===Number(filterProjId))
+    ).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
+
+    const container = document.getElementById('milestones-container');
+    container.innerHTML = '<div class="timeline" style="padding-left:0;">';
+    filtered.forEach(m => {
+      const proj = projects.find(p=>p.id===m.projectId)||{name:'—'};
+      const days = Utils.daysUntil(m.dueDate);
+      const overdue = days<0&&m.status!=='completed';
+      const dotColor = m.status==='completed'?'#16a34a':overdue?'#dc2626':days<=7?'#d97706':'#2563eb';
+      container.innerHTML += `
+        <div class="timeline-item" onclick="Utils.toast('${m.name}','info')" style="cursor:pointer;">
+          <div class="timeline-dot" style="border-color:${dotColor};">
+            <i class="fas fa-${m.status==='completed'?'check':overdue?'exclamation':'flag'}" style="font-size:7px;color:${dotColor};position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></i>
+          </div>
+          <div class="timeline-content">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <div class="timeline-time">${Utils.formatDate(m.dueDate)} · ${proj.name}</div>
+              ${Utils.statusBadge(m.status)}
+            </div>
+            <div class="font-semibold">${m.name}</div>
+            <div class="text-sm text-muted" style="margin-top:4px;">${m.desc}</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:#94a3b8;">
+              <span><i class="fas fa-user" style="margin-right:4px;"></i>${m.owner}</span>
+              <span style="color:${overdue?'#dc2626':days<=7?'#d97706':'#16a34a'};font-weight:600;">
+                ${m.status==='completed'?'已完成':overdue?`逾期 ${-days} 天`:days===0?'今天到期':`${days} 天後到期`}
+              </span>
+              <div style="margin-left:auto;display:flex;gap:6px;">
+                <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();Utils.toast('編輯里程碑','info')"><i class="fas fa-edit"></i></button>
+                ${m.status!=='completed'?`<button class="btn btn-success btn-sm" onclick="event.stopPropagation();Utils.toast('里程碑已標記完成！','success')" style="font-size:11px;padding:4px 8px;"><i class="fas fa-check"></i>完成</button>`:''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    });
+    container.innerHTML += '</div>';
+
+    // Upcoming panel
+    const upcoming = milestones.filter(m=>{
+      const d=Utils.daysUntil(m.dueDate);
+      return d>=0&&d<=14&&m.status!=='completed';
+    }).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
+    const upEl = document.getElementById('upcoming-milestones');
+    upEl.innerHTML = upcoming.length ? '' : '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>無即將到期里程碑</h3></div>';
+    upcoming.forEach(m=>{
+      const days=Utils.daysUntil(m.dueDate);
+      const proj=projects.find(p=>p.id===m.projectId)||{name:'—'};
+      upEl.innerHTML+=`<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span class="font-semibold">${m.name}</span>
+          <span style="font-size:11px;font-weight:700;color:${days<=3?'#dc2626':'#d97706'};">${days===0?'今天到期':`${days}天後`}</span>
+        </div>
+        <div class="text-sm text-muted">${proj.name} · ${m.owner}</div>
+      </div>`;
+    });
+  }
+
+  ['filter-status','filter-project'].forEach(id=>{
+    document.getElementById(id).addEventListener('change',()=>render(
+      document.getElementById('filter-status').value,
+      document.getElementById('filter-project').value
+    ));
+  });
+  render('','');
+});
+</script>
+</body>
+</html>

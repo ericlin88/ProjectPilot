@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLA 管理 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item active" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SLA 管理</div>
+          <div class="page-subtitle">服務水準協議監控，確保問題在承諾時間內得到解決。</div>
+        </div>
+        <div class="page-actions">
+          <a href="issue-list.html" class="btn btn-secondary"><i class="fas fa-list-ul"></i>問題列表</a>
+          <button class="btn btn-primary" onclick="document.getElementById('modal-sla-config').classList.add('open')"><i class="fas fa-cog"></i>SLA 設定</button>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="stat-grid" id="sla-kpi" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;"></div>
+
+      <!-- SLA Compliance Chart + Policy Table -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- Compliance Rate Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-line" style="color:#2563eb;"></i>SLA 達標率趨勢</div>
+            <select class="filter-select" id="chart-period" style="font-size:12px;padding:4px 8px;">
+              <option value="7">近 7 天</option>
+              <option value="30" selected>近 30 天</option>
+              <option value="90">近 90 天</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <canvas id="chart-compliance" height="220"></canvas>
+          </div>
+        </div>
+
+        <!-- SLA Policy -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-shield-alt" style="color:#7c3aed;"></i>SLA 政策設定</div></div>
+          <div class="card-body" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>優先等級</th><th>回應時限</th><th>解決時限</th><th>適用類型</th></tr></thead>
+              <tbody id="sla-policy-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues SLA Status Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-table" style="color:#0891b2;"></i>問題 SLA 狀態明細</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select class="filter-select" id="filter-sla-status">
+              <option value="">所有狀態</option>
+              <option value="ok">達標</option>
+              <option value="warning">警告</option>
+              <option value="breach">違反</option>
+            </select>
+            <select class="filter-select" id="filter-sla-priority">
+              <option value="">所有優先</option>
+              <option value="critical">緊急</option>
+              <option value="high">高</option>
+              <option value="medium">中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table class="data-table" id="sla-table">
+            <thead>
+              <tr>
+                <th>代碼</th>
+                <th>問題標題</th>
+                <th>優先</th>
+                <th>SLA 時限 (h)</th>
+                <th>已用時間 (h)</th>
+                <th>剩餘時間</th>
+                <th>SLA 狀態</th>
+                <th>負責人</th>
+                <th>問題狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="sla-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- SLA Config Modal -->
+<div class="modal-overlay" id="modal-sla-config">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-cog" style="color:#7c3aed;margin-right:8px;"></i>SLA 政策設定</div>
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="text-muted text-sm" style="margin-bottom:16px;">依優先等級設定問題的回應與解決時限（單位：小時）。</p>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">緊急 — 回應時限 (h)</label><input type="number" class="form-control" value="1"></div>
+        <div class="form-group"><label class="form-label">緊急 — 解決時限 (h)</label><input type="number" class="form-control" value="4"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">高 — 回應時限 (h)</label><input type="number" class="form-control" value="2"></div>
+        <div class="form-group"><label class="form-label">高 — 解決時限 (h)</label><input type="number" class="form-control" value="8"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">中 — 回應時限 (h)</label><input type="number" class="form-control" value="4"></div>
+        <div class="form-group"><label class="form-label">中 — 解決時限 (h)</label><input type="number" class="form-control" value="16"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">低 — 回應時限 (h)</label><input type="number" class="form-control" value="8"></div>
+        <div class="form-group"><label class="form-label">低 — 解決時限 (h)</label><input type="number" class="form-control" value="72"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('SLA 政策已儲存','success');Utils.closeAllModals();"><i class="fas fa-save"></i>儲存設定</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const issues = Auth.data.issues();
+
+  // SLA policies per priority
+  const SLA_POLICIES = {
+    critical: { response: 1,  resolve: 4,  label: '緊急', color: '#dc2626' },
+    high:     { response: 2,  resolve: 8,  label: '高',   color: '#ea580c' },
+    medium:   { response: 4,  resolve: 16, label: '中',   color: '#d97706' },
+    low:      { response: 8,  resolve: 72, label: '低',   color: '#16a34a' },
+  };
+
+  // Calculate elapsed hours from created date to now (or resolved date)
+  const calcElapsed = (issue) => {
+    const start = new Date(issue.created).getTime();
+    const end = (issue.status === 'resolved' || issue.status === 'closed')
+      ? new Date(issue.updated).getTime()
+      : Date.now();
+    return Math.max(0, Math.round((end - start) / 3600000));
+  };
+
+  const getSlaStatus = (issue) => {
+    const policy = SLA_POLICIES[issue.priority];
+    if (!policy) return 'ok';
+    const elapsed = calcElapsed(issue);
+    const limit = issue.sla || policy.resolve;
+    const pct = elapsed / limit;
+    if (issue.status === 'resolved' || issue.status === 'closed') return elapsed <= limit ? 'ok' : 'breach';
+    if (pct >= 1) return 'breach';
+    if (pct >= 0.75) return 'warning';
+    return 'ok';
+  };
+
+  // ---- KPIs ----
+  const activeIssues = issues.filter(i => i.status !== 'resolved' && i.status !== 'closed');
+  const allSlaStatuses = issues.map(i => getSlaStatus(i));
+  const breachCount  = allSlaStatuses.filter(s => s === 'breach').length;
+  const warningCount = allSlaStatuses.filter(s => s === 'warning').length;
+  const okCount      = allSlaStatuses.filter(s => s === 'ok').length;
+  const compRate     = issues.length ? Math.round(okCount / issues.length * 100) : 100;
+  const avgElapsed   = issues.length ? Math.round(issues.reduce((a, i) => a + calcElapsed(i), 0) / issues.length) : 0;
+
+  const kpiEl = document.getElementById('sla-kpi');
+  [
+    { icon: 'fa-percentage', cls: compRate >= 90 ? 'green' : compRate >= 70 ? 'yellow' : 'red', val: compRate + '%', lbl: 'SLA 達標率' },
+    { icon: 'fa-check-circle', cls: 'green',  val: okCount,      lbl: '達標' },
+    { icon: 'fa-exclamation-circle', cls: 'yellow', val: warningCount, lbl: '警告 (>75%)' },
+    { icon: 'fa-times-circle', cls: 'red',   val: breachCount,  lbl: '違反 SLA' },
+    { icon: 'fa-hourglass-half', cls: 'blue', val: avgElapsed + 'h', lbl: '平均處理時間' },
+  ].forEach(k => {
+    kpiEl.innerHTML += `<div class="stat-card"><div class="stat-icon ${k.cls}"><i class="fas ${k.icon}"></i></div><div class="stat-content"><div class="stat-value">${k.val}</div><div class="stat-label">${k.lbl}</div></div></div>`;
+  });
+
+  // ---- Compliance Chart ----
+  const generateComplianceData = (days) => {
+    const labels = [];
+    const data = [];
+    const now = new Date();
+    for (let d = days - 1; d >= 0; d -= Math.ceil(days / 8)) {
+      const dt = new Date(now);
+      dt.setDate(dt.getDate() - d);
+      labels.push(`${dt.getMonth()+1}/${dt.getDate()}`);
+      data.push(Math.floor(72 + Math.random() * 25));
+    }
+    return { labels, data };
+  };
+
+  let compChart;
+  const renderComplianceChart = (days) => {
+    const { labels, data } = generateComplianceData(days);
+    if (compChart) compChart.destroy();
+    const ctx = document.getElementById('chart-compliance').getContext('2d');
+    compChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'SLA 達標率 (%)',
+          data,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37,99,235,0.08)',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#2563eb',
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  };
+  renderComplianceChart(30);
+  document.getElementById('chart-period').addEventListener('change', e => renderComplianceChart(Number(e.target.value)));
+
+  // ---- SLA Policy Table ----
+  const policyTbody = document.getElementById('sla-policy-tbody');
+  Object.entries(SLA_POLICIES).forEach(([key, p]) => {
+    policyTbody.innerHTML += `
+      <tr>
+        <td>${Utils.statusBadge(key)}</td>
+        <td><span class="font-semibold">${p.response} 小時</span></td>
+        <td><span class="font-semibold">${p.resolve} 小時</span></td>
+        <td><span class="badge badge-secondary">所有類型</span></td>
+      </tr>
+    `;
+  });
+
+  // ---- SLA Table ----
+  const slaStatusBadge = (s) => {
+    const map = {
+      ok:      '<span class="badge badge-success"><i class="fas fa-check" style="font-size:10px;"></i> 達標</span>',
+      warning: '<span class="badge badge-warning"><i class="fas fa-exclamation" style="font-size:10px;"></i> 警告</span>',
+      breach:  '<span class="badge badge-danger"><i class="fas fa-times" style="font-size:10px;"></i> 違反</span>',
+    };
+    return map[s] || s;
+  };
+
+  const renderSlaTable = (data) => {
+    const tbody = document.getElementById('sla-tbody');
+    tbody.innerHTML = '';
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-clock"></i><h3>沒有符合條件的問題</h3></div></td></tr>';
+      return;
+    }
+    data.forEach(i => {
+      const elapsed   = calcElapsed(i);
+      const limit     = i.sla || (SLA_POLICIES[i.priority] || {}).resolve || 8;
+      const remaining = Math.max(0, limit - elapsed);
+      const slaSt     = getSlaStatus(i);
+      const isDone    = i.status === 'resolved' || i.status === 'closed';
+      tbody.innerHTML += `
+        <tr onclick="location.href='issue-detail.html?id=${i.id}'" style="cursor:pointer;">
+          <td><span class="text-muted text-sm font-semibold">${i.code}</span></td>
+          <td>
+            <div class="font-semibold">${Utils.truncate(i.title, 35)}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${i.tags.map(t=>`<span class="badge badge-secondary" style="font-size:10px;">${t}</span>`).join(' ')}</div>
+          </td>
+          <td>${Utils.statusBadge(i.priority)}</td>
+          <td class="text-center font-semibold">${limit}</td>
+          <td class="text-center ${elapsed > limit ? 'text-danger font-semibold' : ''}">${elapsed}</td>
+          <td class="text-center">
+            ${isDone
+              ? '<span class="text-muted">—</span>'
+              : `<span class="${slaSt === 'breach' ? 'text-danger font-semibold' : slaSt === 'warning' ? 'text-warning font-semibold' : 'text-success'}">${remaining}h</span>`}
+          </td>
+          <td>${slaStatusBadge(slaSt)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;">${Utils.avatarHtml(i.assignee,24)}<span class="text-sm">${i.assignee}</span></div>
+          </td>
+          <td>${Utils.statusBadge(i.status)}</td>
+          <td onclick="event.stopPropagation()">
+            <a href="issue-detail.html?id=${i.id}" class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></a>
+          </td>
+        </tr>
+      `;
+    });
+  };
+
+  const filterSla = () => {
+    const st = document.getElementById('filter-sla-status').value;
+    const pr = document.getElementById('filter-sla-priority').value;
+    const filtered = issues.filter(i =>
+      (!st || getSlaStatus(i) === st) &&
+      (!pr || i.priority === pr)
+    );
+    renderSlaTable(filtered);
+  };
+
+  document.getElementById('filter-sla-status').addEventListener('change', filterSla);
+  document.getElementById('filter-sla-priority').addEventListener('change', filterSla);
+
+  renderSlaTable(issues);
+});
+</script>
+</body>
+</html>

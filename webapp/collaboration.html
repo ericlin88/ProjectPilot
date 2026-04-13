@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>協作中心 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item active" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋訊息…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">協作中心</div><div class="page-subtitle">團隊溝通、文件分享與專案公告。</div></div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="document.getElementById('modal-announce').classList.add('open')"><i class="fas fa-bullhorn"></i>發布公告</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Activity Feed -->
+        <div>
+          <!-- Announcements -->
+          <div class="card mb-4">
+            <div class="card-header"><div class="card-title"><i class="fas fa-bullhorn" style="color:#d97706;margin-right:8px;"></i>專案公告</div></div>
+            <div class="card-body p-0" id="announcements-list"></div>
+          </div>
+
+          <!-- Activity -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-history" style="color:#2563eb;margin-right:8px;"></i>最新動態</div></div>
+            <div class="card-body p-0" style="padding:16px;" id="activity-feed"></div>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div>
+          <!-- Quick Messages -->
+          <div class="card mb-4">
+            <div class="card-header"><div class="card-title"><i class="fas fa-comment-dots" style="color:#16a34a;margin-right:8px;"></i>快速訊息</div></div>
+            <div style="height:320px;overflow-y:auto;padding:16px;" id="msg-list"></div>
+            <div style="padding:12px 16px;border-top:1px solid #e2e8f0;display:flex;gap:8px;">
+              <input type="text" class="form-control" id="msg-input" placeholder="輸入訊息…" onkeydown="if(event.key==='Enter')sendMsg()">
+              <button class="btn btn-primary btn-icon" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+
+          <!-- Documents -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-file-alt" style="color:#7c3aed;margin-right:8px;"></i>共享文件</div><button class="btn btn-ghost btn-sm" onclick="Utils.toast('上傳文件','info')"><i class="fas fa-upload"></i>上傳</button></div>
+            <div class="card-body p-0" id="doc-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Announce Modal -->
+<div class="modal-overlay" id="modal-announce">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">發布公告</div><button class="modal-close"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">公告標題 <span>*</span></label><input type="text" class="form-control" placeholder="輸入公告標題"></div>
+      <div class="form-group"><label class="form-label">公告內容</label><textarea class="form-control" rows="4" placeholder="公告內容…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">重要程度</label><select class="form-control"><option value="normal">一般</option><option value="important">重要</option><option value="urgent">緊急</option></select></div>
+        <div class="form-group"><label class="form-label">通知對象</label><select class="form-control"><option>所有成員</option><option>專案 PM</option><option>工程師</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">取消</button>
+      <button class="btn btn-primary" onclick="Utils.toast('公告已發布！','success');Utils.closeAllModals();"><i class="fas fa-bullhorn"></i>發布</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const activities = Auth.data.activities();
+  const user = Auth.currentUser();
+
+  // Announcements
+  const announcements = [
+    {id:1,title:'ERP 系統停機公告',content:'本週六 (6/15) 凌晨 2:00-6:00 進行 ERP 系統維護，請提前備妥所需資料。',author:'林志明',time:'2024-06-13 09:00',level:'urgent'},
+    {id:2,title:'Q2 專案回顧會議',content:'Q2 專案回顧會議訂於 6/28 (五) 下午 2:00 舉行，請所有 PM 準備進度報告。',author:'陳雅婷',time:'2024-06-12 14:30',level:'important'},
+    {id:3,title:'新進成員加入通知',content:'歡迎張大偉加入 BI 平台建置專案，擔任業務分析師角色。',author:'林志明',time:'2024-06-10 10:00',level:'normal'},
+  ];
+  const annList = document.getElementById('announcements-list');
+  const lvColor={urgent:'#dc2626',important:'#d97706',normal:'#2563eb'};
+  const lvLabel={urgent:'緊急',important:'重要',normal:'一般'};
+  announcements.forEach(a=>{
+    annList.innerHTML+=`<div style="padding:16px 20px;border-bottom:1px solid #f1f5f9;">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <div style="width:4px;background:${lvColor[a.level]};border-radius:2px;flex-shrink:0;align-self:stretch;"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="font-semibold">${a.title}</span>
+            <span style="background:${lvColor[a.level]}20;color:${lvColor[a.level]};font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;">${lvLabel[a.level]}</span>
+          </div>
+          <p style="font-size:13px;color:#475569;margin-bottom:6px;">${a.content}</p>
+          <div style="font-size:11px;color:#94a3b8;">${a.author} · ${a.time}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  // Activity Feed
+  const feed = document.getElementById('activity-feed');
+  const typeIcons={task:'fa-tasks',issue:'fa-bug',change:'fa-code-branch',milestone:'fa-flag',document:'fa-file-alt',project:'fa-folder',risk:'fa-exclamation-triangle'};
+  const typeColors={task:'#2563eb',issue:'#dc2626',change:'#d97706',milestone:'#16a34a',document:'#0891b2',project:'#7c3aed',risk:'#dc2626'};
+  activities.forEach(a=>{
+    const color=typeColors[a.type]||'#64748b';
+    feed.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:14px;">
+      <div style="width:32px;height:32px;background:${color}20;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas ${typeIcons[a.type]||'fa-circle'}" style="font-size:12px;color:${color};"></i>
+      </div>
+      <div>
+        <div style="font-size:13px;"><strong>${a.user}</strong> ${a.action}</div>
+        <div style="font-size:12px;color:#2563eb;">${a.target}</div>
+        <div style="font-size:11px;color:#94a3b8;">${Utils.timeAgo(a.time)}</div>
+      </div>
+    </div>`;
+  });
+
+  // Messages
+  const MSGS = [
+    {id:1,user:'陳雅婷',text:'大家好，ERP 資料遷移進度如何？',time:'10:30',mine:false},
+    {id:2,user:'王建國',text:'目前完成約 60%，預計本週五可以完成資料清洗。',time:'10:35',mine:false},
+    {id:3,user:'林志明',text:'好的，請注意備份的工作，有任何問題隨時回報。',time:'10:40',mine:true},
+    {id:4,user:'李美惠',text:'ISS-001 的 SAP 連線問題我已經查到原因了，是 Connection Pool 設定問題。',time:'11:05',mine:false},
+    {id:5,user:'陳雅婷',text:'太好了！請盡快修復，這個問題影響到生產環境。',time:'11:08',mine:false},
+  ];
+  const msgList = document.getElementById('msg-list');
+  MSGS.forEach(m=>{
+    msgList.innerHTML+=`<div style="display:flex;flex-direction:${m.mine?'row-reverse':'row'};gap:8px;margin-bottom:14px;align-items:flex-end;">
+      ${!m.mine?Utils.avatarHtml(m.user,28):''}
+      <div style="max-width:75%;">
+        ${!m.mine?`<div style="font-size:11px;color:#64748b;margin-bottom:3px;">${m.user}</div>`:''}
+        <div style="background:${m.mine?'#2563eb':'#f1f5f9'};color:${m.mine?'#fff':'#0f172a'};padding:10px 14px;border-radius:${m.mine?'12px 4px 12px 12px':'4px 12px 12px 12px'};font-size:13px;">${m.text}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;text-align:${m.mine?'right':'left'};">${m.time}</div>
+      </div>
+    </div>`;
+  });
+  msgList.scrollTop = msgList.scrollHeight;
+
+  window.sendMsg = () => {
+    const inp = document.getElementById('msg-input');
+    const text = inp.value.trim();
+    if (!text) return;
+    msgList.innerHTML += `<div style="display:flex;flex-direction:row-reverse;gap:8px;margin-bottom:14px;align-items:flex-end;">
+      <div style="max-width:75%;">
+        <div style="background:#2563eb;color:#fff;padding:10px 14px;border-radius:12px 4px 12px 12px;font-size:13px;">${Utils.escapeHtml(text)}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;text-align:right;">剛剛</div>
+      </div>
+    </div>`;
+    inp.value = '';
+    msgList.scrollTop = msgList.scrollHeight;
+  };
+
+  // Documents
+  const docs = [
+    {name:'ERP 需求規格書 v2.1.pdf',size:'2.4MB',date:'2024-06-10',type:'pdf',proj:'PRJ-001'},
+    {name:'資安評估報告 2024Q2.docx',size:'1.1MB',date:'2024-06-08',type:'word',proj:'PRJ-002'},
+    {name:'雲端架構設計圖.pptx',size:'5.6MB',date:'2024-06-05',type:'ppt',proj:'PRJ-003'},
+    {name:'BI 平台使用者手冊 v1.2.pdf',size:'3.2MB',date:'2024-06-12',type:'pdf',proj:'PRJ-005'},
+    {name:'資料遷移計畫.xlsx',size:'890KB',date:'2024-06-07',type:'excel',proj:'PRJ-001'},
+  ];
+  const typeIcon={pdf:'fa-file-pdf',word:'fa-file-word',ppt:'fa-file-powerpoint',excel:'fa-file-excel'};
+  const typeColor={pdf:'#dc2626',word:'#2563eb',ppt:'#d97706',excel:'#16a34a'};
+  const docList = document.getElementById('doc-list');
+  docs.forEach(d=>{
+    docList.innerHTML+=`<div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;">
+      <i class="fas ${typeIcon[d.type]}" style="font-size:24px;color:${typeColor[d.type]};flex-shrink:0;"></i>
+      <div style="flex:1;overflow:hidden;">
+        <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.name}</div>
+        <div style="font-size:11px;color:#94a3b8;">${d.size} · ${d.date} · ${d.proj}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="Utils.toast('下載 ${d.name}','info')"><i class="fas fa-download"></i></button>
+    </div>`;
+  });
+});
+</script>
+</body>
+</html>

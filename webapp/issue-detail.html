@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問題詳情 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item active" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="issue-list.html" style="color:#64748b;font-size:13px;"><i class="fas fa-arrow-left" style="margin-right:4px;"></i>問題列表</a>
+        <span style="color:#cbd5e1;">/</span>
+        <span id="breadcrumb-code" style="font-size:13px;font-weight:600;"></span>
+      </div>
+      <div class="header-actions" style="margin-left:auto;">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;" id="detail-layout">
+        <!-- Main Content -->
+        <div>
+          <div class="card mb-4" id="issue-main-card"><!-- Rendered by JS --></div>
+          <!-- Activity / Comments -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-comments" style="color:#2563eb;margin-right:8px;"></i>評論與記錄</div></div>
+            <div class="card-body p-0" style="padding:16px;" id="comments-list"></div>
+            <div class="card-footer">
+              <div style="display:flex;gap:10px;align-items:flex-end;">
+                <div style="flex:1;"><textarea class="form-control" id="new-comment" rows="2" placeholder="新增評論或回覆…" style="resize:none;"></textarea></div>
+                <button class="btn btn-primary" onclick="addComment()"><i class="fas fa-paper-plane"></i>發送</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div id="issue-sidebar"><!-- Rendered by JS --></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const params = new URLSearchParams(location.search);
+  const issueId = params.get('id') || 1;
+  const issue = Auth.data.issue(issueId);
+  if (!issue) { document.getElementById('detail-layout').innerHTML='<div class="empty-state"><i class="fas fa-bug"></i><h3>找不到問題</h3></div>'; return; }
+
+  document.getElementById('breadcrumb-code').textContent = issue.code;
+  document.title = issue.code + ' — ProjectPilot';
+
+  const proj = Auth.data.project(issue.projectId)||{name:'—'};
+  const typeLabel={bug:'缺陷',enhancement:'需求',task:'任務'};
+  const typeIcon={bug:'fa-bug',enhancement:'fa-lightbulb',task:'fa-tasks'};
+  const typeColor={bug:'#dc2626',enhancement:'#2563eb',task:'#16a34a'};
+
+  const slaElapsed = Math.floor((Date.now()-new Date(issue.created))/3600000);
+  const slaRemain = issue.sla - slaElapsed;
+  const slaBreached = slaRemain < 0;
+  const slaPct = Math.min(100, Math.round(slaElapsed/issue.sla*100));
+
+  // Main Card
+  document.getElementById('issue-main-card').innerHTML=`
+    <div style="border-top:4px solid ${typeColor[issue.type]||'#64748b'};border-radius:var(--radius) var(--radius) 0 0;"></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;">
+        <i class="fas ${typeIcon[issue.type]||'fa-circle'}" style="font-size:20px;color:${typeColor[issue.type]||'#94a3b8'};margin-top:2px;flex-shrink:0;"></i>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#94a3b8;font-weight:700;">${issue.code}</span>
+            ${Utils.statusBadge(issue.status)} ${Utils.statusBadge(issue.priority)}
+            <span class="badge badge-secondary">${typeLabel[issue.type]||issue.type}</span>
+          </div>
+          <h1 style="font-size:20px;font-weight:800;margin-bottom:8px;">${issue.title}</h1>
+          <div style="display:flex;gap:16px;font-size:12px;color:#64748b;flex-wrap:wrap;">
+            <span><i class="fas fa-folder" style="margin-right:4px;color:#2563eb;"></i><a href="project-detail.html?id=${issue.projectId}" class="text-primary-color">${proj.name}</a></span>
+            <span><i class="fas fa-calendar" style="margin-right:4px;color:#d97706;"></i>建立：${Utils.formatDate(issue.created)}</span>
+            <span><i class="fas fa-edit" style="margin-right:4px;"></i>更新：${Utils.timeAgo(issue.updated)}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-secondary btn-sm" onclick="Utils.toast('開啟編輯','info')"><i class="fas fa-edit"></i>編輯</button>
+          ${issue.status!=='resolved'?`<button class="btn btn-success btn-sm" onclick="Utils.toast('問題已標記解決！','success')"><i class="fas fa-check"></i>解決</button>`:''}
+        </div>
+      </div>
+
+      <!-- SLA Indicator -->
+      <div style="background:${slaBreached?'#fee2e2':'#f8fafc'};border:1px solid ${slaBreached?'#fecaca':'#e2e8f0'};border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+        <i class="fas fa-clock" style="font-size:18px;color:${slaBreached?'#dc2626':slaPct>75?'#d97706':'#2563eb'};flex-shrink:0;"></i>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <span style="font-weight:700;color:${slaBreached?'#dc2626':'#0f172a'};">SLA 狀態：${slaBreached?'已違反 SLA':'剩餘 '+slaRemain+' 小時'}</span>
+            <span style="color:#64748b;">${issue.sla} 小時 SLA</span>
+          </div>
+          ${Utils.progressBar(slaPct, slaBreached?'red':slaPct>75?'yellow':'blue')}
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">已耗用 ${slaElapsed} 小時 / 總計 ${issue.sla} 小時</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div style="background:#f8fafc;border-radius:8px;padding:16px;border:1px solid #f1f5f9;">
+        <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase;">問題描述</div>
+        <p style="font-size:13px;color:#0f172a;line-height:1.7;">${issue.desc}</p>
+      </div>
+
+      <!-- Tags -->
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
+        ${issue.tags.map(t=>`<span class="badge badge-primary"><i class="fas fa-tag" style="font-size:9px;"></i>${t}</span>`).join('')}
+      </div>
+    </div>`;
+
+  // Sidebar
+  document.getElementById('issue-sidebar').innerHTML=`
+    <div class="card mb-4">
+      <div class="card-header"><div class="card-title">問題資訊</div></div>
+      <div class="card-body p-0">
+        ${[
+          ['狀態',Utils.statusBadge(issue.status)],
+          ['優先等級',Utils.statusBadge(issue.priority)],
+          ['類型',`<span class="badge badge-secondary">${typeLabel[issue.type]||issue.type}</span>`],
+          ['截止日期',`<span class="${Utils.isOverdue(issue.dueDate)?'text-danger font-semibold':''}">${Utils.formatDate(issue.dueDate)}</span>`],
+          ['SLA 要求',`${issue.sla} 小時`],
+        ].map(([k,v])=>`<div style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">${k}</span><span>${v}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header"><div class="card-title">人員</div></div>
+      <div class="card-body p-0">
+        ${[
+          ['負責人',issue.assignee],
+          ['回報人',issue.reporter],
+        ].map(([k,v])=>`<div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;">
+          <span style="font-size:12px;color:#64748b;">${k}</span>
+          <div style="display:flex;align-items:center;gap:8px;">${Utils.avatarHtml(v,28)}<span style="font-size:13px;font-weight:600;">${v}</span></div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">關聯</div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+          <i class="fas fa-folder" style="color:#2563eb;width:16px;text-align:center;"></i>
+          <a href="project-detail.html?id=${issue.projectId}" class="text-primary-color text-sm">${proj.name}</a>
+        </div>
+        <div style="padding:10px 0;">
+          <button class="btn btn-ghost btn-sm w-full" onclick="Utils.toast('選擇關聯任務','info')" style="justify-content:flex-start;">
+            <i class="fas fa-link"></i>關聯任務
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  // Comments
+  const comments = [
+    {user:'王建國',text:'已初步排查，問題出在 Connection Pool 設定，max_connections 設定不足。',time:'2024-06-10T09:30:00'},
+    {user:'陳雅婷',text:'請盡快修復，此問題已影響到生產環境的日常作業，多個部門反映。',time:'2024-06-11T14:20:00'},
+    {user:'林志明',text:'已知會系統廠商，預計 48 小時內提供修補方案。SLA 計時中，請持續追蹤。',time:'2024-06-12T08:45:00'},
+    {user:'王建國',text:'已調整 max_connections 至 500，並開啟 Connection Pooling。請 QA 協助驗證。',time:'2024-06-13T16:00:00'},
+  ];
+  const commentsEl = document.getElementById('comments-list');
+  comments.forEach(c=>{
+    commentsEl.innerHTML+=`<div style="display:flex;gap:12px;margin-bottom:20px;">
+      ${Utils.avatarHtml(c.user,36)}
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="font-semibold">${c.user}</span>
+          <span class="text-sm text-muted">${Utils.timeAgo(c.time)}</span>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:12px;font-size:13px;color:#0f172a;line-height:1.6;">${c.text}</div>
+      </div>
+    </div>`;
+  });
+
+  window.addComment = () => {
+    const textarea = document.getElementById('new-comment');
+    const text = textarea.value.trim();
+    if (!text) return;
+    const user = Auth.currentUser();
+    commentsEl.innerHTML += `<div style="display:flex;gap:12px;margin-bottom:20px;">
+      ${Utils.avatarHtml(user?.name||'你',36)}
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="font-semibold">${user?.name||'你'}</span>
+          <span class="text-sm text-muted">剛剛</span>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:12px;font-size:13px;color:#0f172a;line-height:1.6;">${Utils.escapeHtml(text)}</div>
+      </div>
+    </div>`;
+    textarea.value = '';
+    Utils.toast('評論已送出', 'success');
+  };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>甘特圖 — ProjectPilot</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <style>
+    .gantt-container { overflow-x: auto; }
+    .gantt-grid { display: grid; min-width: 1100px; }
+    .gantt-row { display: grid; grid-template-columns: 280px 1fr; border-bottom: 1px solid var(--border); align-items: center; min-height: 44px; }
+    .gantt-row:hover { background: #f8fafc; }
+    .gantt-row.header-row { background: var(--bg); font-weight: 700; font-size: 11px; color: var(--text-secondary); }
+    .gantt-label { padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-right: 1px solid var(--border); }
+    .gantt-chart { position: relative; padding: 6px 0; }
+    .gantt-months { display: grid; padding: 0; }
+    .gantt-month { text-align: center; padding: 8px 4px; font-size: 11px; font-weight: 600; color: var(--text-secondary); border-right: 1px solid var(--border); }
+    .gantt-bar-wrap { position: relative; height: 32px; padding: 6px 0; }
+    .gbar { position: absolute; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: .2s; cursor: pointer; }
+    .gbar:hover { opacity: .85; transform: scaleY(1.1); }
+    .today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #dc2626; z-index: 10; opacity: .8; }
+    .today-label { position: absolute; top: -18px; background: #dc2626; color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 3px; white-space: nowrap; transform: translateX(-50%); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">P</div><div class="logo-text">Project<span>Pilot</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-label">總覽</div>
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i>儀表板</a>
+        <a class="nav-item" href="status.html"><i class="fas fa-signal"></i>專案狀態</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">專案管理</div>
+        <a class="nav-item" href="projects.html"><i class="fas fa-folder-open"></i>專案列表</a>
+        <a class="nav-item" href="tasks.html"><i class="fas fa-tasks"></i>任務管理</a>
+        <a class="nav-item active" href="gantt.html"><i class="fas fa-stream"></i>甘特圖</a>
+        <a class="nav-item" href="milestones.html"><i class="fas fa-flag"></i>里程碑</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">問題追蹤</div>
+        <a class="nav-item" href="issue-dashboard.html"><i class="fas fa-bug"></i>問題儀表板</a>
+        <a class="nav-item" href="issue-list.html"><i class="fas fa-list-ul"></i>問題列表<span class="nav-badge">5</span></a>
+        <a class="nav-item" href="issue-sla.html"><i class="fas fa-clock"></i>SLA 管理</a>
+        <a class="nav-item" href="issue-report.html"><i class="fas fa-chart-pie"></i>問題報告</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">資源與協作</div>
+        <a class="nav-item" href="resources.html"><i class="fas fa-users"></i>資源管理</a>
+        <a class="nav-item" href="collaboration.html"><i class="fas fa-comments"></i>協作中心</a>
+      </div>
+      <div class="nav-section"><div class="nav-section-label">控制</div>
+        <a class="nav-item" href="risks.html"><i class="fas fa-exclamation-triangle"></i>風險管理</a>
+        <a class="nav-item" href="changes.html"><i class="fas fa-code-branch"></i>變更管理</a>
+        <a class="nav-item" href="budget.html"><i class="fas fa-dollar-sign"></i>預算管理</a>
+        <a class="nav-item" href="reports.html"><i class="fas fa-chart-bar"></i>報表中心</a>
+        <a class="nav-item" href="settings.html"><i class="fas fa-cog"></i>系統設定</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile" data-action="logout">
+        <div class="user-avatar current-user-avatar" id="sidebar-user-avatar"></div>
+        <div class="user-info"><div class="user-name" id="sidebar-user-name"></div><div class="user-role" id="sidebar-user-role"></div></div>
+        <i class="fas fa-sign-out-alt" style="color:#475569;margin-left:auto;font-size:13px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="搜尋專案/任務…"></div>
+      <div class="header-actions">
+        <button class="header-btn"><i class="fas fa-bell"></i><span class="badge notif-badge">3</span></button>
+        <div class="header-divider"></div>
+        <div class="header-user"><div class="user-avatar current-user-avatar" style="width:32px;height:32px;font-size:12px;"></div><span id="header-user-name"></span></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="page-header">
+        <div><div class="page-title">甘特圖</div><div class="page-subtitle">視覺化呈現專案時程與任務排程。</div></div>
+        <div class="page-actions">
+          <select class="filter-select" id="gantt-project-filter"><option value="">所有專案</option></select>
+          <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i>列印</button>
+          <button class="btn btn-primary"><i class="fas fa-download"></i>匯出</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;color:#64748b;font-weight:600;">圖例：</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${['已完成:#16a34a','進行中:#2563eb','待處理:#94a3b8','延遲:#dc2626'].map(s=>{const[l,c]=s.split(':');return`<div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:24px;height:8px;background:${c};border-radius:4px;"></div>${l}</div>`;}).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;margin-left:auto;"><div style="width:2px;height:16px;background:#dc2626;"></div>今日</div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="gantt-container" id="gantt-container">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Task detail below -->
+      <div class="card mt-4">
+        <div class="card-header"><div class="card-title">任務詳細列表</div></div>
+        <div class="card-body p-0">
+          <table class="data-table" id="gantt-task-table">
+            <thead><tr><th>任務代碼</th><th>任務名稱</th><th>所屬專案</th><th>負責人</th><th>狀態</th><th>開始 (估)</th><th>截止</th><th>進度</th></tr></thead>
+            <tbody id="gantt-task-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.guard();
+  const projects = Auth.data.projects();
+  const tasks = Auth.data.tasks();
+  const milestones = Auth.data.milestones();
+
+  const pFilter = document.getElementById('gantt-project-filter');
+  projects.forEach(p=>{ pFilter.innerHTML+=`<option value="${p.id}">${p.name}</option>`; });
+
+  // Gantt date range: Jan 2024 – Dec 2024
+  const MONTHS = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const START_YEAR = 2024;
+  const TOTAL_MONTHS = 12;
+  const ganttStart = new Date(START_YEAR, 0, 1);
+  const ganttEnd   = new Date(START_YEAR, TOTAL_MONTHS, 0);
+  const totalDays  = (ganttEnd - ganttStart) / 86400000;
+
+  function pct(date) {
+    const d = new Date(date);
+    if (isNaN(d)) return 0;
+    return Math.max(0, Math.min(100, (d - ganttStart) / 86400000 / totalDays * 100));
+  }
+  function width(start, end) {
+    const s = new Date(start), e = new Date(end);
+    if (isNaN(s)||isNaN(e)) return 0;
+    return Math.max(0.5, (e-s)/86400000/totalDays*100);
+  }
+  const todayPct = pct(new Date());
+
+  function barColor(status, progress) {
+    if (status==='completed') return '#16a34a';
+    if (status==='in-progress') return '#2563eb';
+    if (status==='pending') return '#94a3b8';
+    return '#dc2626';
+  }
+
+  function render(filterProjectId) {
+    const filteredProjects = filterProjectId ? projects.filter(p=>p.id===Number(filterProjectId)) : projects;
+
+    const container = document.getElementById('gantt-container');
+    container.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'gantt-grid';
+
+    // Header
+    const headerRow = document.createElement('div');
+    headerRow.className = 'gantt-row header-row';
+    const labelHead = document.createElement('div');
+    labelHead.className = 'gantt-label';
+    labelHead.innerHTML = '<span>專案 / 任務</span>';
+    const monthsHead = document.createElement('div');
+    monthsHead.className = 'gantt-chart';
+    const monthsGrid = document.createElement('div');
+    monthsGrid.className = 'gantt-months';
+    monthsGrid.style.display = 'grid';
+    monthsGrid.style.gridTemplateColumns = `repeat(${TOTAL_MONTHS},1fr)`;
+    MONTHS.forEach(m=>{ monthsGrid.innerHTML+=`<div class="gantt-month">${m}</div>`; });
+    monthsHead.appendChild(monthsGrid);
+    headerRow.appendChild(labelHead);
+    headerRow.appendChild(monthsHead);
+    grid.appendChild(headerRow);
+
+    filteredProjects.forEach(proj => {
+      const projTasks = tasks.filter(t=>t.projectId===proj.id);
+      const projMilestones = milestones.filter(m=>m.projectId===proj.id);
+      const statusColors = {active:'#2563eb',planning:'#0891b2',completed:'#16a34a','on-hold':'#d97706'};
+
+      // Project row
+      const projRow = document.createElement('div');
+      projRow.className = 'gantt-row';
+      projRow.style.background = '#f8fafc';
+      projRow.innerHTML = `
+        <div class="gantt-label" style="padding-left:12px;">
+          <i class="fas fa-folder" style="color:${statusColors[proj.status]||'#64748b'};font-size:12px;"></i>
+          <span style="font-weight:700;font-size:13px;">${proj.name}</span>
+          <span style="font-size:10px;color:#94a3b8;">${proj.code}</span>
+        </div>
+        <div class="gantt-chart" style="position:relative;padding:8px 0;">
+          <div class="today-line" style="left:${todayPct}%;"><div class="today-label">今日</div></div>
+          <div class="gbar" style="left:${pct(proj.startDate)}%;width:${width(proj.startDate,proj.endDate)}%;background:${statusColors[proj.status]||'#64748b'};opacity:.3;" title="${proj.name}"></div>
+          <div class="gbar" style="left:${pct(proj.startDate)}%;width:${width(proj.startDate,proj.endDate)*proj.progress/100}%;background:${statusColors[proj.status]||'#64748b'};"></div>
+          ${projMilestones.map(m=>`<div title="里程碑: ${m.name}" style="position:absolute;left:${pct(m.dueDate)}%;top:50%;transform:translate(-50%,-50%);font-size:14px;z-index:5;">⬦</div>`).join('')}
+        </div>`;
+      grid.appendChild(projRow);
+
+      // Task rows
+      projTasks.forEach(t => {
+        const taskStart = new Date(proj.startDate);
+        const taskEnd = new Date(t.dueDate);
+        const tRow = document.createElement('div');
+        tRow.className = 'gantt-row';
+        tRow.innerHTML = `
+          <div class="gantt-label" style="padding-left:28px;">
+            <i class="fas fa-circle" style="font-size:6px;color:#cbd5e1;"></i>
+            <span style="font-size:12px;">${t.title}</span>
+          </div>
+          <div class="gantt-chart" style="position:relative;padding:6px 0;">
+            <div class="gbar" style="left:${pct(taskStart)}%;width:${width(taskStart,taskEnd)}%;background:${barColor(t.status,t.progress)};opacity:.25;font-size:0;"></div>
+            <div class="gbar" style="left:${pct(taskStart)}%;width:${width(taskStart,taskEnd)*t.progress/100}%;background:${barColor(t.status,t.progress)};" title="${t.title} — ${t.progress}%">
+              ${t.progress>15?t.progress+'%':''}
+            </div>
+          </div>`;
+        grid.appendChild(tRow);
+      });
+    });
+
+    container.appendChild(grid);
+
+    // Task table
+    const tbody = document.getElementById('gantt-task-tbody');
+    tbody.innerHTML = '';
+    const filteredTasks = filterProjectId ? tasks.filter(t=>t.projectId===Number(filterProjectId)) : tasks;
+    filteredTasks.forEach(t => {
+      const proj = projects.find(p=>p.id===t.projectId)||{};
+      tbody.innerHTML += `<tr>
+        <td class="text-sm text-muted font-semibold">${t.code}</td>
+        <td class="font-semibold">${t.title}</td>
+        <td class="text-sm">${proj.name||'—'}</td>
+        <td>${Utils.avatarHtml(t.assignee,22)} <span class="text-sm">${t.assignee}</span></td>
+        <td>${Utils.statusBadge(t.status)}</td>
+        <td class="text-sm">${Utils.formatDate(proj.startDate)}</td>
+        <td class="text-sm">${Utils.formatDate(t.dueDate)}</td>
+        <td style="min-width:100px;">${Utils.progressBar(t.progress)} <span class="text-sm text-muted">${t.progress}%</span></td>
+      </tr>`;
+    });
+  }
+
+  document.getElementById('gantt-project-filter').addEventListener('change', (e) => render(e.target.value));
+  render('');
+});
+</script>
+</body>
+</html>
